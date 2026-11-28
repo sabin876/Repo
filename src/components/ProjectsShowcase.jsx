@@ -10,15 +10,16 @@ import { luxuryEase } from './ui/MotionPrimitives'
 
 function ProjectCoverMedia({ project }) {
   const videoRef = useRef(null)
+  const [videoFailed, setVideoFailed] = useState(false)
 
   const handleMouseEnter = () => {
-    if (project.hoverPreview && videoRef.current) {
+    if (project.hoverPreview && !videoFailed && videoRef.current) {
       videoRef.current.play().catch(() => {})
     }
   }
 
   const handleMouseLeave = () => {
-    if (project.hoverPreview && videoRef.current) {
+    if (project.hoverPreview && !videoFailed && videoRef.current) {
       videoRef.current.pause()
     }
   }
@@ -34,7 +35,7 @@ function ProjectCoverMedia({ project }) {
     )
   }
 
-  if (project.videoUrl) {
+  if (project.videoUrl && !videoFailed) {
     return (
       <div
         onMouseEnter={handleMouseEnter}
@@ -48,6 +49,7 @@ function ProjectCoverMedia({ project }) {
           loop
           playsInline
           preload="metadata"
+          onError={() => setVideoFailed(true)}
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -60,11 +62,15 @@ function ProjectCoverMedia({ project }) {
   }
 
   return (
-    <LazyImage
-      src=""
-      alt={project.title}
-      aspectClass="aspect-[16/10]"
-    />
+    <div className="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-[#161616] via-[#101010] to-[#0A0A0A] flex flex-col items-center justify-center p-6 text-center">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#D4AF77]/50 bg-[#D4AF77]/10 text-[#D4AF77] mb-3 transition-transform duration-300 group-hover:scale-110">
+        <Film className="w-6 h-6" />
+      </span>
+      <span className="font-serif text-lg text-[#E5D3B3]">{project.title}</span>
+      <span className="mt-1 text-[10px] uppercase tracking-[0.22em] text-[#737373]">
+        AVSR Film Production
+      </span>
+    </div>
   )
 }
 
@@ -131,7 +137,7 @@ export function ProjectsShowcase() {
           })}
         </div>
 
-        {/* Projects Grid with Staggered Entrance & Viewfinder Hover */}
+        {/* Projects Grid */}
         <motion.div
           layout
           className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8"
@@ -141,11 +147,10 @@ export function ProjectsShowcase() {
               <motion.article
                 layout
                 key={project.id}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.5, delay: (idx % 2) * 0.06, ease: luxuryEase }}
+                transition={{ duration: 0.45, delay: (idx % 2) * 0.05, ease: luxuryEase }}
                 whileHover={{ y: -4 }}
                 className="group relative flex flex-col justify-between rounded-sm border border-white/[0.08] bg-[#111111] overflow-hidden transition-colors duration-500 hover:border-[#D4AF77]/55 hover:shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
               >

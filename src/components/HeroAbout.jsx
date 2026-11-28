@@ -24,6 +24,7 @@ export function HeroAbout() {
   const { hero, brand, about } = SITE_CONFIG
   const sectionRef = useRef(null)
   const [reelOpen, setReelOpen] = useState(false)
+  const [bgVideoFailed, setBgVideoFailed] = useState(false)
 
   // Scroll-linked subtle parallax on background video
   const { scrollYProgress } = useScroll({
@@ -74,17 +75,17 @@ export function HeroAbout() {
         style={{ scale: bgScale, opacity: bgOpacity }}
         className="absolute inset-0 z-0 overflow-hidden pointer-events-none"
       >
-        {hero.backgroundVideo ? (
+        {hero.backgroundVideo && !bgVideoFailed ? (
           <video
+            src={encodeURI(hero.backgroundVideo)}
             autoPlay
             muted
             loop
             playsInline
             poster={encodeURI(hero.backgroundImage)}
+            onError={() => setBgVideoFailed(true)}
             className="w-full h-full object-cover"
-          >
-            <source src={encodeURI(hero.backgroundVideo)} type="video/mp4" />
-          </video>
+          />
         ) : (
           <img
             src={encodeURI(hero.backgroundImage)}
@@ -191,7 +192,7 @@ export function HeroAbout() {
                 <ArrowDown className="w-4 h-4 transition-transform duration-300 group-hover:translate-y-0.5" />
               </button>
 
-              {hero.backgroundVideo && (
+              {hero.backgroundVideo && !bgVideoFailed && (
                 <button
                   type="button"
                   onClick={() => setReelOpen(true)}
