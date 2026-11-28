@@ -1,0 +1,270 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { motion, AnimatePresence } from 'framer-motion'
+import { X, MapPin, Calendar, Camera, Film, ArrowUpRight } from 'lucide-react'
+import { LazyImage } from './ui/LazyImage'
+
+export function ProjectDetailModal({ project, onClose }) {
+  const [activeImage, setActiveImage] = useState(null)
+  const [activeVideoIndex, setActiveVideoIndex] = useState(0)
+  const [videoError, setVideoError] = useState(false)
+
+  useEffect(() => {
+    if (!project) return
+    document.body.style.overflow = 'hidden'
+    setActiveImage(null)
+    setActiveVideoIndex(0)
+    setVideoError(false)
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [project, onClose])
+
+  if (!project) return null
+
+  const videoList = project.videos?.length
+    ? project.videos
+    : project.videoUrl
+    ? [{ label: project.title, src: project.videoUrl }]
+    : []
+
+  const currentVideo = videoList[activeVideoIndex] || null
+  const heroImage = activeImage || project.coverImage
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+        className="fixed inset-0 z-50 bg-[#050505]/92 backdrop-blur-xl overflow-y-auto p-4 sm:p-8"
+        role="dialog"
+        aria-modal="true"
+        aria-label={project.title}
+      >
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 24 }}
+          transition={{ duration: 0.35 }}
+          onClick={(e) => e.stopPropagation()}
+          className="relative max-w-5xl mx-auto my-6 rounded-sm border border-white/10 bg-[#111111] overflow-hidden shadow-2xl"
+        >
+          <button
+            type="button"
+            onClick={onClose}
+            className="fixed sm:absolute top-6 right-6 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white hover:border-[#D4AF77] hover:text-[#D4AF77] transition-colors"
+            aria-label="Close project modal"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          {/* Top Visual Banner (Image or Video) */}
+          {heroImage ? (
+            <div className="relative aspect-[16/9] max-h-[480px] w-full overflow-hidden bg-black">
+              <img
+                src={encodeURI(heroImage)}
+                alt={project.title}
+                className="w-full h-full object-contain sm:object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/25 to-transparent pointer-events-none" />
+              <div className="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-10 sm:right-10">
+                <span className="text-[11px] uppercase tracking-[0.26em] text-[#D4AF77]">
+                  {project.category} &bull; {project.year}
+                </span>
+                <h2 className="font-serif text-3xl sm:text-5xl text-white mt-2">
+                  {project.title}
+                </h2>
+              </div>
+            </div>
+          ) : (
+            <div className="pt-10 px-6 sm:px-10">
+              <span className="text-[11px] uppercase tracking-[0.26em] text-[#D4AF77]">
+                {project.category} &bull; {project.year}
+              </span>
+              <h2 className="font-serif text-3xl sm:text-5xl text-white mt-2">
+                {project.title}
+              </h2>
+            </div>
+          )}
+
+          <div className="p-6 sm:p-10 space-y-10">
+            {/* Embedded Video Player (when video files exist) */}
+            {currentVideo && (
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+                  <h3 className="text-xs uppercase tracking-[0.22em] text-[#D4AF77] flex items-center gap-2">
+                    <Film className="w-4 h-4" />
+                    <span>{currentVideo.label}</span>
+                  </h3>
+
+                  {videoList.length > 1 && (
+                    <div className="flex flex-wrap gap-2">
+                      {videoList.map((vid, idx) => (
+                        <button
+                          key={vid.src}
+                          type="button"
+                          onClick={() => {
+                            setActiveVideoIndex(idx)
+                            setVideoError(false)
+                          }}
+                          className={`rounded-full px-3.5 py-1.5 text-[11px] uppercase tracking-[0.14em] border transition-colors ${
+                            idx === activeVideoIndex
+                              ? 'border-[#D4AF77] bg-[#D4AF77] text-[#0A0A0A] font-semibold'
+                              : 'border-white/15 bg-[#181818] text-[#B3B3B3] hover:text-white'
+                          }`}
+                        >
+                          {vid.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="relative aspect-video w-full rounded-sm overflow-hidden border border-white/10 bg-black">
+                  {videoError ? (
+                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#0D0D0D]">
+                      <Film className="w-8 h-8 text-[#D4AF77] mb-3" />
+                      <p className="font-serif text-xl text-white">
+                        Large Film File Hosted Externally
+                      </p>
+                      <p className="mt-2 text-xs text-[#9E9E9E] max-w-md">
+                        This video exceeds standard Git/web bundle limits. Host it on Vimeo, YouTube, or cloud storage and update{' '}
+                        <code className="text-[#E5D3B3]">videoUrl</code> in <code className="text-[#E5D3B3]">src/data/portfolioData.js</code>.
+                      </p>
+                    </div>
+                  ) : (
+                    <video
+                      key={currentVideo.src}
+                      src={encodeURI(currentVideo.src)}
+                      poster={project.coverImage ? encodeURI(project.coverImage) : undefined}
+                      controls
+                      autoPlay
+                      playsInline
+                      onError={() => setVideoError(true)}
+                      className="w-full h-full object-contain"
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Key Details */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 pb-8 border-b border-white/[0.08]">
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.2em] text-[#737373] block">
+                  Client
+                </span>
+                <span className="mt-1 text-sm text-white block">{project.client}</span>
+              </div>
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.2em] text-[#737373] block">
+                  Location
+                </span>
+                <span className="mt-1 text-sm text-white inline-flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#D4AF77]" />
+                  {project.location}
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.2em] text-[#737373] block">
+                  Year
+                </span>
+                <span className="mt-1 text-sm text-white inline-flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-[#D4AF77]" />
+                  {project.year}
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.2em] text-[#737373] block">
+                  Production
+                </span>
+                <span className="mt-1 text-sm text-white inline-flex items-center gap-1.5">
+                  <Camera className="w-3.5 h-3.5 text-[#D4AF77]" />
+                  {project.gear}
+                </span>
+              </div>
+            </div>
+
+            {/* Overview & Creative Approach */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div>
+                <h3 className="text-xs uppercase tracking-[0.22em] text-[#D4AF77] mb-3">
+                  Project Overview
+                </h3>
+                <p className="text-sm sm:text-base text-[#C2C2C2] font-light leading-relaxed">
+                  {project.overview}
+                </p>
+              </div>
+              <div>
+                <h3 className="text-xs uppercase tracking-[0.22em] text-[#D4AF77] mb-3">
+                  Creative Approach
+                </h3>
+                <p className="text-sm sm:text-base text-[#A3A3A3] font-light leading-relaxed">
+                  {project.approach}
+                </p>
+              </div>
+            </div>
+
+            {/* Photography Gallery */}
+            {project.gallery?.length > 0 && (
+              <div>
+                <h3 className="text-xs uppercase tracking-[0.22em] text-[#D4AF77] mb-4">
+                  Project Gallery ({project.gallery.length} Frames — Click to Preview)
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {project.gallery.map((imgSrc, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActiveImage(imgSrc)}
+                      className={`group relative overflow-hidden rounded-sm border transition-all ${
+                        activeImage === imgSrc
+                          ? 'border-[#D4AF77]'
+                          : 'border-white/10 hover:border-[#D4AF77]/50'
+                      }`}
+                    >
+                      <LazyImage
+                        src={imgSrc}
+                        alt={`${project.title} frame ${idx + 1}`}
+                        aspectClass="aspect-[4/5]"
+                        className="group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Footer Link */}
+            <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
+              <Link
+                to={`/projects/${project.slug}`}
+                onClick={onClose}
+                className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[#E5D3B3] hover:text-white transition-colors"
+              >
+                <span>Open Dedicated Project Page</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+
+              <a
+                href="#contact"
+                onClick={onClose}
+                className="inline-flex items-center gap-2 rounded-full bg-[#D4AF77] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#0A0A0A] hover:bg-[#E5D3B3] transition-colors"
+              >
+                Inquire About Similar Work
+              </a>
+            </div>
+          </div>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  )
+}
