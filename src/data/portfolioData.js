@@ -211,26 +211,6 @@ export const PROJECTS = [
     ],
   },
   {
-    id: 'proj-character-portraits',
-    slug: 'natural-character-portraits',
-    title: 'Natural & Lifestyle Portraits',
-    category: 'Fashion & Portraits',
-    year: '2025',
-    client: 'Portrait Commissions',
-    location: 'Outdoors & Cafe Interiors',
-    gear: 'Portrait Prime Optics',
-    hasVideo: false,
-    videoUrl: '',
-    coverImage: '/images/Rohan Higman.jpeg',
-    shortDescription:
-      'Authentic, candid individual portraits captured across forest textures, sunlit gardens, and warm cafe light.',
-    overview:
-      'A collection of personal and lifestyle portraits focused on relaxed personality and genuine expression.',
-    approach:
-      'Relied on natural environments and conversational direction to capture approachable, sharp character studies.',
-    gallery: ['/images/Rohan Higman.jpeg', '/images/Sabin.jpg', '/images/Brasad.jpg'],
-  },
-  {
     id: 'proj-cricket-reel',
     slug: 'cricket-sports-action-reel',
     title: 'Cricket Action & Sports Reel',
