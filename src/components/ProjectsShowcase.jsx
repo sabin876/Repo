@@ -51,8 +51,10 @@ function BentoTileMedia({ project }) {
       <LazyImage
         src={project.coverImage}
         alt={project.title}
-        wrapperClassName="w-full h-full"
-        className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+        wrapperClassName={`w-full h-full ${project.isLightTile ? 'bg-white' : ''}`}
+        className={`w-full h-full ${
+          project.isLightTile ? 'object-contain p-5' : 'object-cover object-top'
+        } transition-transform duration-700 ease-out group-hover:scale-105`}
       />
     )
   }
