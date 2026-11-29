@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react'
+import { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Play, Repeat, Share2, Check, Film } from 'lucide-react'
 import { PROJECT_CATEGORIES, PROJECTS } from '../data/portfolioData'
@@ -11,10 +11,14 @@ const WAVEFORM_BARS = [
   26, 46, 60, 34, 20, 42, 54, 28, 16, 38, 46, 24, 14, 28, 20, 14,
 ]
 
-function WaveformPlayOverlay() {
+function WaveformPlayOverlay({ isAutoPlaying = false }) {
   return (
-    <div className="absolute inset-0 flex items-center justify-center pointer-events-none px-4">
-      <div className="relative flex items-center justify-center gap-[3px] sm:gap-[4px] w-full max-w-[340px] opacity-80">
+    <div
+      className={`absolute inset-0 flex items-center justify-center pointer-events-none px-4 transition-opacity duration-300 ${
+        isAutoPlaying ? 'opacity-50 group-hover:opacity-95' : 'opacity-85'
+      }`}
+    >
+      <div className="relative flex items-center justify-center gap-[3px] sm:gap-[4px] w-full max-w-[340px]">
         {WAVEFORM_BARS.map((height, i) => (
           <span
             key={i}
@@ -31,20 +35,7 @@ function WaveformPlayOverlay() {
 }
 
 function BentoTileMedia({ project }) {
-  const videoRef = useRef(null)
   const [videoFailed, setVideoFailed] = useState(false)
-
-  const handleMouseEnter = () => {
-    if (project.hoverPreview && !videoFailed && videoRef.current) {
-      videoRef.current.play().catch(() => {})
-    }
-  }
-
-  const handleMouseLeave = () => {
-    if (project.hoverPreview && !videoFailed && videoRef.current) {
-      videoRef.current.pause()
-    }
-  }
 
   if (project.coverImage) {
     return (
@@ -61,22 +52,18 @@ function BentoTileMedia({ project }) {
 
   if (project.videoUrl && !videoFailed) {
     return (
-      <div
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        className="relative w-full h-full bg-[#121212]"
-      >
+      <div className="relative w-full h-full bg-[#121212]">
         <video
-          ref={videoRef}
-          src={`${encodeURI(project.videoUrl)}#t=1.2`}
+          src={encodeURI(project.videoUrl)}
+          autoPlay
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="auto"
           onError={() => setVideoFailed(true)}
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
-        <WaveformPlayOverlay />
+        <WaveformPlayOverlay isAutoPlaying />
       </div>
     )
   }
@@ -94,14 +81,14 @@ function BentoTileMedia({ project }) {
 }
 
 export function ProjectsShowcase() {
-  const [activeCategory, setActiveCategory] = useState('All')
+  const [activeCategory, setActiveCategory] = useState(PROJECT_CATEGORIES[0])
   const [selectedProject, setSelectedProject] = useState(null)
   const [copiedId, setCopiedId] = useState(null)
 
-  const filteredProjects = useMemo(() => {
-    if (activeCategory === 'All') return PROJECTS
-    return PROJECTS.filter((project) => project.category === activeCategory)
-  }, [activeCategory])
+  const filteredProjects = useMemo(
+    () => PROJECTS.filter((project) => project.category === activeCategory),
+    [activeCategory]
+  )
 
   const handleShare = async (e, project) => {
     e.stopPropagation()
@@ -129,7 +116,7 @@ export function ProjectsShowcase() {
       className="relative py-12 sm:py-20 bg-[#0A0A0A]"
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-8">
-        {/* Centered Segmented Pill Filter Bar (matches reference design) */}
+        {/* Centered Segmented Pill Filter Bar (Photography • Video • Motion Graphics) */}
         <div className="flex justify-center mb-8 sm:mb-10">
           <div
             className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full border border-white/[0.12] bg-[#141414]/90 backdrop-blur-md p-1.5 max-w-full overflow-x-auto no-scrollbar"
@@ -153,7 +140,7 @@ export function ProjectsShowcase() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveCategory(category)}
-                    className={`relative rounded-full px-3.5 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-colors duration-300 ${
+                    className={`relative rounded-full px-4 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-colors duration-300 ${
                       isActive ? 'text-white' : 'text-[#9E9E9E] hover:text-white'
                     }`}
                   >
@@ -202,16 +189,13 @@ export function ProjectsShowcase() {
                   aria-label={`Open ${project.title}`}
                   className={`${spanClass} group relative overflow-hidden rounded-xl sm:rounded-2xl border border-white/[0.1] bg-[#121212] cursor-pointer transition-all duration-300 hover:border-[#D4AF77]/65 hover:shadow-[0_14px_40px_rgba(0,0,0,0.7)]`}
                 >
-                  {/* Full-bleed Visual Tile */}
                   <BentoTileMedia project={project} />
 
-                  {/* Bottom Scrim for Crisp Typography */}
                   <div
                     className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent pointer-events-none"
                     aria-hidden="true"
                   />
 
-                  {/* Top Right: LOOP badge (Motion Graphics) + Share Icon on hover/tap */}
                   <div className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-10 flex items-center gap-1.5">
                     {project.isLoop && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white">
@@ -235,7 +219,6 @@ export function ProjectsShowcase() {
                     </button>
                   </div>
 
-                  {/* Bottom-Left Crisp Label & Subtle Project Title */}
                   <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 z-10 pointer-events-none">
                     <span className="block text-[10px] sm:text-xs font-medium uppercase tracking-[0.12em] text-white leading-tight drop-shadow">
                       {project.tileLabel}

@@ -5,7 +5,6 @@
  */
 
 export const PROJECT_CATEGORIES = [
-  'All',
   'Photography',
   'Video',
   'Motion Graphics',
@@ -225,7 +224,7 @@ export const PROJECTS = [
     location: 'Athletic Training Studio',
     gear: 'Full-Frame Editorial + Neon Ambient',
     hasVideo: false,
-    bentoWide: false,
+    bentoWide: true,
     isLoop: false,
     videoUrl: '',
     coverImage: '/images/pic1.PNG',
@@ -281,7 +280,7 @@ export const PROJECTS = [
     location: 'Botanical Gardens',
     gear: '50mm f/1.4 • Natural Backlight',
     hasVideo: false,
-    bentoWide: false,
+    bentoWide: true,
     isLoop: false,
     videoUrl: '',
     coverImage: '/images/pic9.jpeg',
