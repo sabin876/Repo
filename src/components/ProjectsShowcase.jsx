@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useMemo, useRef, useEffect } from 'react'
+import { motion } from 'framer-motion'
 import { Play, Repeat, Share2, Check, Film } from 'lucide-react'
 import { PROJECT_CATEGORIES, PROJECTS } from '../data/portfolioData'
 import { LazyImage } from './ui/LazyImage'
@@ -11,11 +11,11 @@ const WAVEFORM_BARS = [
   26, 46, 60, 34, 20, 42, 54, 28, 16, 38, 46, 24, 14, 28, 20, 14,
 ]
 
-function WaveformPlayOverlay({ isAutoPlaying = false }) {
+function WaveformPlayOverlay({ isReady = false }) {
   return (
     <div
       className={`absolute inset-0 flex items-center justify-center pointer-events-none px-4 transition-opacity duration-300 ${
-        isAutoPlaying ? 'opacity-50 group-hover:opacity-95' : 'opacity-85'
+        isReady ? 'opacity-45 group-hover:opacity-95' : 'opacity-85'
       }`}
     >
       <div className="relative flex items-center justify-center gap-[3px] sm:gap-[4px] w-full max-w-[340px]">
@@ -35,14 +35,51 @@ function WaveformPlayOverlay({ isAutoPlaying = false }) {
 }
 
 function BentoTileMedia({ project }) {
+  const videoRef = useRef(null)
   const [videoFailed, setVideoFailed] = useState(false)
+  const [videoReady, setVideoReady] = useState(false)
+
+  useEffect(() => {
+    const el = videoRef.current
+    if (!el || !project.videoUrl || videoFailed) return
+
+    // Ensure muted DOM property is set before invoking play() for browser autoplay policy
+    el.defaultMuted = true
+    el.muted = true
+
+    const attemptPlay = () => {
+      if (el.paused) {
+        el.play().catch(() => {})
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          attemptPlay()
+        } else {
+          el.pause()
+        }
+      },
+      { threshold: 0.1 }
+    )
+
+    observer.observe(el)
+    attemptPlay()
+
+    return () => {
+      observer.disconnect()
+    }
+  }, [project.videoUrl, videoFailed])
 
   if (project.coverImage) {
     return (
       <LazyImage
         src={project.coverImage}
         alt={project.title}
-        wrapperClassName={`w-full h-full ${project.isLightTile ? 'bg-white' : ''}`}
+        wrapperClassName={`absolute inset-0 w-full h-full ${
+          project.isLightTile ? 'bg-white' : ''
+        }`}
         className={`w-full h-full ${
           project.isLightTile ? 'object-contain p-5' : 'object-cover object-top'
         } transition-transform duration-700 ease-out group-hover:scale-105`}
@@ -52,25 +89,45 @@ function BentoTileMedia({ project }) {
 
   if (project.videoUrl && !videoFailed) {
     return (
-      <div className="relative w-full h-full bg-[#121212]">
+      <div className="absolute inset-0 w-full h-full bg-[#121212]">
+        {!videoReady && (
+          <div
+            className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(212,175,119,0.16),transparent_60%),linear-gradient(135deg,#1A1A1A_0%,#0B0B0B_100%)] animate-pulse"
+            aria-hidden="true"
+          />
+        )}
         <video
+          ref={videoRef}
           src={encodeURI(project.videoUrl)}
           autoPlay
           muted
           loop
           playsInline
-          preload="auto"
+          preload="metadata"
+          onLoadedMetadata={(e) => {
+            // Catch audio-only / unsupported HEVC (hvc1) tracks that render black in Chrome
+            if (e.currentTarget.videoWidth === 0) {
+              setVideoFailed(true)
+            }
+          }}
+          onCanPlay={(e) => {
+            setVideoReady(true)
+            e.currentTarget.muted = true
+            e.currentTarget.play().catch(() => {})
+          }}
           onError={() => setVideoFailed(true)}
-          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-105 ${
+            videoReady ? 'opacity-100' : 'opacity-0'
+          }`}
         />
-        <WaveformPlayOverlay isAutoPlaying />
+        <WaveformPlayOverlay isReady={videoReady} />
       </div>
     )
   }
 
-  // Fallback for large videos hosted locally (>100MB excluded on GitHub)
+  // Fallback for >100MB or unsupported HEVC codecs when viewed on web
   return (
-    <div className="relative w-full h-full bg-[radial-gradient(circle_at_top_right,rgba(212,175,119,0.16),transparent_60%),linear-gradient(135deg,#1A1A1A_0%,#0B0B0B_100%)] flex flex-col items-center justify-center p-4">
+    <div className="absolute inset-0 w-full h-full bg-[radial-gradient(circle_at_top_right,rgba(212,175,119,0.16),transparent_60%),linear-gradient(135deg,#1A1A1A_0%,#0B0B0B_100%)] flex flex-col items-center justify-center p-4">
       <WaveformPlayOverlay />
       <span className="mt-20 inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.22em] text-[#8E8E8E]">
         <Film className="w-3 h-3 text-[#D4AF77]" />
@@ -116,7 +173,7 @@ export function ProjectsShowcase() {
       className="relative py-12 sm:py-20 bg-[#0A0A0A]"
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-8">
-        {/* Centered Segmented Pill Filter Bar (Photography • Video • Motion Graphics) */}
+        {/* Centered Segmented Pill Filter Bar */}
         <div className="flex justify-center mb-8 sm:mb-10">
           <div
             className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full border border-white/[0.12] bg-[#141414]/90 backdrop-blur-md p-1.5 max-w-full overflow-x-auto no-scrollbar"
@@ -159,78 +216,74 @@ export function ProjectsShowcase() {
           </div>
         </div>
 
-        {/* Clean Visual Bento Grid: 2 cols mobile, 4 cols desktop */}
+        {/* Clean Visual Bento Grid with fixed responsive tile heights */}
         <motion.div
-          layout
-          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 auto-rows-[200px] sm:auto-rows-[250px] lg:auto-rows-[275px] grid-flow-dense"
+          key={activeCategory}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: luxuryEase }}
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 grid-flow-dense"
         >
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project, idx) => {
-              const isCopied = copiedId === project.id
-              const spanClass = project.bentoWide ? 'col-span-2' : 'col-span-1'
+          {filteredProjects.map((project) => {
+            const isCopied = copiedId === project.id
+            const spanClass = project.bentoWide ? 'col-span-2' : 'col-span-1'
 
-              return (
-                <motion.article
-                  layout
-                  key={project.id}
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.94 }}
-                  transition={{ duration: 0.35, delay: (idx % 4) * 0.04, ease: luxuryEase }}
-                  onClick={() => setSelectedProject(project)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      setSelectedProject(project)
-                    }
-                  }}
-                  tabIndex={0}
-                  role="button"
-                  aria-label={`Open ${project.title}`}
-                  className={`${spanClass} group relative overflow-hidden rounded-xl sm:rounded-2xl border border-white/[0.1] bg-[#121212] cursor-pointer transition-all duration-300 hover:border-[#D4AF77]/65 hover:shadow-[0_14px_40px_rgba(0,0,0,0.7)]`}
-                >
-                  <BentoTileMedia project={project} />
+            return (
+              <article
+                key={project.id}
+                onClick={() => setSelectedProject(project)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setSelectedProject(project)
+                  }
+                }}
+                tabIndex={0}
+                role="button"
+                aria-label={`Open ${project.title}`}
+                className={`${spanClass} h-[205px] sm:h-[250px] lg:h-[280px] group relative overflow-hidden rounded-xl sm:rounded-2xl border border-white/[0.1] bg-[#121212] cursor-pointer transition-all duration-300 hover:border-[#D4AF77]/65 hover:shadow-[0_14px_40px_rgba(0,0,0,0.7)]`}
+              >
+                <BentoTileMedia project={project} />
 
-                  <div
-                    className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent pointer-events-none"
-                    aria-hidden="true"
-                  />
+                <div
+                  className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent pointer-events-none"
+                  aria-hidden="true"
+                />
 
-                  <div className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-10 flex items-center gap-1.5">
-                    {project.isLoop && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white">
-                        <Repeat className="w-3 h-3" />
-                        <span>LOOP</span>
-                      </span>
+                <div className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-10 flex items-center gap-1.5">
+                  {project.isLoop && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white">
+                      <Repeat className="w-3 h-3" />
+                      <span>LOOP</span>
+                    </span>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={(e) => handleShare(e, project)}
+                    title="Copy project link"
+                    aria-label={`Copy share link for ${project.title}`}
+                    className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-white/85 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 hover:border-[#D4AF77] hover:text-[#D4AF77] transition-all"
+                  >
+                    {isCopied ? (
+                      <Check className="w-3.5 h-3.5 text-[#D4AF77]" />
+                    ) : (
+                      <Share2 className="w-3.5 h-3.5" />
                     )}
+                  </button>
+                </div>
 
-                    <button
-                      type="button"
-                      onClick={(e) => handleShare(e, project)}
-                      title="Copy project link"
-                      aria-label={`Copy share link for ${project.title}`}
-                      className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-white/85 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 hover:border-[#D4AF77] hover:text-[#D4AF77] transition-all"
-                    >
-                      {isCopied ? (
-                        <Check className="w-3.5 h-3.5 text-[#D4AF77]" />
-                      ) : (
-                        <Share2 className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                  </div>
-
-                  <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 z-10 pointer-events-none">
-                    <span className="block text-[10px] sm:text-xs font-medium uppercase tracking-[0.12em] text-white leading-tight drop-shadow">
-                      {project.tileLabel}
-                    </span>
-                    <span className="mt-0.5 block text-[11px] sm:text-xs text-[#D4AF77] truncate opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
-                      {project.title}
-                    </span>
-                  </div>
-                </motion.article>
-              )
-            })}
-          </AnimatePresence>
+                <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 z-10 pointer-events-none">
+                  <span className="block text-[10px] sm:text-xs font-medium uppercase tracking-[0.12em] text-white leading-tight drop-shadow">
+                    {project.tileLabel}
+                  </span>
+                  <span className="mt-0.5 block text-[11px] sm:text-xs text-[#D4AF77] truncate opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
+                    {project.title}
+                  </span>
+                </div>
+              </article>
+            )
+          })}
         </motion.div>
       </div>
 

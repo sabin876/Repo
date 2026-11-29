@@ -228,6 +228,9 @@ export function ProjectDetailModal({ project, onClose }) {
                       controls
                       autoPlay
                       playsInline
+                      onLoadedMetadata={(e) => {
+                        if (e.currentTarget.videoWidth === 0) setVideoError(true)
+                      }}
                       onError={() => setVideoError(true)}
                       className="w-full h-full object-contain"
                     />
