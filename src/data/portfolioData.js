@@ -310,13 +310,3 @@ export const PROJECTS = [
     gallery: ['/images/graphics/silent_ridge_poster.jpg'],
   },
 ]
-
-export const INQUIRY_PROJECT_TYPES = [
-  'Commercial / Brand Video',
-  'Wedding & Bridal Shoot',
-  'Portrait / Fashion Editorial',
-  'Event Video & Photography',
-  'Pre-Wedding Story',
-  'Brand Identity & Graphics',
-  'Other Creative Project',
-]
