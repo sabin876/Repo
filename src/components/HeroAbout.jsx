@@ -7,7 +7,7 @@ import {
   useSpring,
   AnimatePresence,
 } from 'framer-motion'
-import { ArrowDown, ArrowUpRight, Play, X, Sparkles, MapPin } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Play, X, MapPin } from 'lucide-react'
 import { SITE_CONFIG } from '../data/siteConfig'
 import { PROJECTS } from '../data/portfolioData'
 import { luxuryEase } from './ui/MotionPrimitives'
@@ -31,16 +31,16 @@ export function HeroAbout() {
     target: sectionRef,
     offset: ['start start', 'end start'],
   })
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.1])
-  const bgOpacity = useTransform(scrollYProgress, [0, 1], [0.55, 0.18])
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.08])
+  const bgOpacity = useTransform(scrollYProgress, [0, 1], [0.5, 0.16])
 
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [6, -6]), {
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [5, -5]), {
     stiffness: 180,
     damping: 22,
   })
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-6, 6]), {
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-5, 5]), {
     stiffness: 180,
     damping: 22,
   })
@@ -70,7 +70,7 @@ export function HeroAbout() {
     <section
       id="home"
       ref={sectionRef}
-      className="relative flex flex-col justify-between pt-24 sm:pt-28 pb-0 overflow-hidden bg-[#0A0A0A]"
+      className="relative flex flex-col justify-between pt-22 sm:pt-28 pb-0 overflow-hidden bg-[#0A0A0A]"
     >
       {/* Background Video & Fallback Image */}
       <motion.div
@@ -105,38 +105,46 @@ export function HeroAbout() {
         className="absolute inset-0 z-0 bg-gradient-to-r from-[#0A0A0A]/95 via-[#0A0A0A]/65 to-[#0A0A0A]/80"
         aria-hidden="true"
       />
-      <motion.div
-        animate={{ opacity: [0.16, 0.28, 0.16], scale: [1, 1.08, 1] }}
-        transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-1/4 right-[10%] w-[380px] h-[380px] rounded-full bg-[#D4AF77]/15 blur-[130px] pointer-events-none z-0"
-        aria-hidden="true"
-      />
 
-      {/* Compact Split About Me Hero */}
+      {/* Mobile-First Split Hero + About */}
       <div
         id="about"
-        className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 w-full py-8 sm:py-12 scroll-mt-24"
+        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 w-full py-6 sm:py-12 scroll-mt-24"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Column */}
-          <div className="lg:col-span-7 order-2 lg:order-1">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Intro Content — FIRST on Mobile so headline & Projects CTA sit above the fold */}
+          <div className="lg:col-span-7">
+            {/* Compact Mobile Identity Header + Desktop Pill */}
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.08, ease: luxuryEase }}
-              className="inline-flex items-center gap-3 rounded-full border border-[#D4AF77]/30 bg-[#141414]/80 backdrop-blur-md px-4 py-1.5 mb-5"
+              transition={{ duration: 0.55, delay: 0.05, ease: luxuryEase }}
+              className="flex items-center gap-3.5 mb-5"
             >
-              <span className="h-2 w-2 rounded-full bg-[#D4AF77] animate-pulse" />
-              <span className="text-[11px] font-medium uppercase tracking-[0.26em] text-[#E5D3B3]">
-                {brand.name} {brand.subtitle} &bull; Portfolio
-              </span>
+              <img
+                src={encodeURI(about.portraitImage)}
+                alt={about.portraitAlt}
+                className="lg:hidden h-14 w-14 rounded-full object-cover object-top border-2 border-[#D4AF77]/60 shrink-0"
+              />
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF77]/30 bg-[#141414]/85 px-3 py-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF77] animate-pulse" />
+                  <span className="text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.22em] text-[#E5D3B3]">
+                    {brand.name} {brand.subtitle}
+                  </span>
+                </div>
+                <span className="lg:hidden mt-1 flex items-center gap-1 text-[11px] text-[#9E9E9E]">
+                  <MapPin className="w-3 h-3 text-[#D4AF77]" />
+                  {brand.location}
+                </span>
+              </div>
             </motion.div>
 
             <motion.h1
-              initial={{ opacity: 0, y: 28 }}
+              initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.18, ease: luxuryEase }}
-              className="font-serif text-4xl sm:text-5xl md:text-6xl font-medium tracking-tight text-white leading-[1.08]"
+              transition={{ duration: 0.75, delay: 0.14, ease: luxuryEase }}
+              className="font-serif text-3xl sm:text-5xl md:text-6xl font-medium tracking-tight text-white leading-[1.09]"
             >
               I&apos;m <span className="text-[#E5D3B3]">{brand.ownerName}</span>.
               <br />
@@ -145,124 +153,106 @@ export function HeroAbout() {
               </span>
             </motion.h1>
 
-            <motion.div
-              initial={{ scaleX: 0, originX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 0.85, delay: 0.34, ease: luxuryEase }}
-              className="mt-5 h-px w-28 bg-gradient-to-r from-[#D4AF77] to-transparent"
-            />
-
-            <motion.div
+            <motion.p
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.38, ease: luxuryEase }}
-              className="mt-5 space-y-3 max-w-2xl"
+              transition={{ duration: 0.65, delay: 0.28, ease: luxuryEase }}
+              className="mt-4 max-w-xl text-sm sm:text-base text-[#B5B5B5] font-light leading-relaxed"
             >
-              <p className="font-serif text-lg sm:text-xl text-[#E5D3B3]/95 leading-relaxed">
-                &ldquo;{about.lead}&rdquo;
-              </p>
-              {about.paragraphs.map((text, idx) => (
-                <p
-                  key={idx}
-                  className="text-sm sm:text-base text-[#B5B5B5] font-light leading-relaxed"
-                >
-                  {text}
-                </p>
-              ))}
-            </motion.div>
+              {about.paragraphs[0]}
+            </motion.p>
 
-            {/* Primary Actions Focused on Projects */}
+            {/* Touch-Friendly Mobile CTA Row */}
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.5, ease: luxuryEase }}
-              className="mt-7 flex flex-wrap items-center gap-3.5"
+              transition={{ duration: 0.6, delay: 0.4, ease: luxuryEase }}
+              className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3"
             >
               <button
                 type="button"
                 onClick={() => scrollTo('projects')}
-                className="group inline-flex items-center gap-3 rounded-full bg-[#D4AF77] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#0A0A0A] transition-all duration-300 hover:bg-[#E5D3B3] hover:shadow-[0_0_28px_rgba(212,175,119,0.28)]"
+                className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#D4AF77] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#0A0A0A] transition-all duration-300 hover:bg-[#E5D3B3]"
               >
-                <span>{hero.primaryCta} ({PROJECTS.length})</span>
+                <span>View Projects ({PROJECTS.length})</span>
                 <ArrowDown className="w-4 h-4 transition-transform duration-300 group-hover:translate-y-0.5" />
               </button>
 
-              {hero.backgroundVideo && !bgVideoFailed && (
+              <div className="flex items-center gap-3">
+                {hero.backgroundVideo && !bgVideoFailed && (
+                  <button
+                    type="button"
+                    onClick={() => setReelOpen(true)}
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-full border border-[#D4AF77]/45 bg-[#D4AF77]/10 px-5 py-3 text-xs font-medium uppercase tracking-[0.15em] text-[#E5D3B3] hover:bg-[#D4AF77] hover:text-[#0A0A0A] transition-colors"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>Showreel</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
-                  onClick={() => setReelOpen(true)}
-                  className="group inline-flex items-center gap-2.5 rounded-full border border-[#D4AF77]/45 bg-[#D4AF77]/10 backdrop-blur-md px-6 py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-[#E5D3B3] transition-all duration-300 hover:bg-[#D4AF77] hover:text-[#0A0A0A]"
+                  onClick={() => scrollTo('contact')}
+                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.03] px-5 py-3 text-xs font-medium uppercase tracking-[0.15em] text-white hover:border-[#D4AF77] hover:text-[#E5D3B3] transition-colors"
                 >
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>Watch Intro Reel</span>
+                  <span>{hero.secondaryCta}</span>
+                  <ArrowUpRight className="w-4 h-4" />
                 </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => scrollTo('contact')}
-                className="group inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.03] px-6 py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-white transition-all duration-300 hover:border-[#D4AF77] hover:text-[#E5D3B3]"
-              >
-                <span>{hero.secondaryCta}</span>
-                <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </button>
+              </div>
             </motion.div>
 
-            {/* Real Portfolio Archive Summary */}
+            {/* Clean Project Archive Counters */}
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.62, ease: luxuryEase }}
-              className="mt-8 pt-6 border-t border-white/[0.08] grid grid-cols-3 gap-4 sm:gap-8 max-w-lg"
+              transition={{ duration: 0.6, delay: 0.5, ease: luxuryEase }}
+              className="mt-7 pt-5 border-t border-white/[0.08] grid grid-cols-3 gap-4 max-w-md"
             >
               <div>
-                <div className="font-serif text-2xl sm:text-3xl text-white">
+                <div className="font-serif text-xl sm:text-3xl text-white">
                   {PROJECTS.length}
                 </div>
-                <div className="mt-1 text-[10px] sm:text-xs uppercase tracking-[0.16em] text-[#8E8E8E]">
-                  Showcased Projects
+                <div className="mt-0.5 text-[10px] sm:text-xs uppercase tracking-[0.14em] text-[#8E8E8E]">
+                  Projects
                 </div>
               </div>
               <div>
-                <div className="font-serif text-2xl sm:text-3xl text-white">
+                <div className="font-serif text-xl sm:text-3xl text-white">
                   {videoCount}
                 </div>
-                <div className="mt-1 text-[10px] sm:text-xs uppercase tracking-[0.16em] text-[#8E8E8E]">
-                  Video Productions
+                <div className="mt-0.5 text-[10px] sm:text-xs uppercase tracking-[0.14em] text-[#8E8E8E]">
+                  Video Films
                 </div>
               </div>
               <div>
-                <div className="font-serif text-2xl sm:text-3xl text-white">
+                <div className="font-serif text-xl sm:text-3xl text-white">
                   {photoCount}
                 </div>
-                <div className="mt-1 text-[10px] sm:text-xs uppercase tracking-[0.16em] text-[#8E8E8E]">
-                  Photo &amp; Brand Series
+                <div className="mt-0.5 text-[10px] sm:text-xs uppercase tracking-[0.14em] text-[#8E8E8E]">
+                  Photo &amp; Brand
                 </div>
               </div>
             </motion.div>
           </div>
 
-          {/* Right Column: Interactive 3D Viewfinder Portrait */}
+          {/* Desktop 3D Viewfinder Portrait (clean circular avatar already shown on mobile above) */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 20 }}
+            initial={{ opacity: 0, scale: 0.95, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.2, ease: luxuryEase }}
-            className="lg:col-span-5 order-1 lg:order-2 flex justify-center lg:justify-end"
+            transition={{ duration: 0.8, delay: 0.18, ease: luxuryEase }}
+            className="hidden lg:flex lg:col-span-5 justify-end"
           >
-            <div
-              style={{ perspective: 1000 }}
-              className="relative w-full max-w-[330px] sm:max-w-[370px]"
-            >
+            <div style={{ perspective: 1000 }} className="relative w-full max-w-[350px]">
               <motion.div
                 onMouseMove={handlePointerMove}
                 onMouseLeave={handlePointerLeave}
                 style={{ rotateX, rotateY }}
                 className="group relative rounded-sm border border-white/15 bg-[#111111]/90 p-3 shadow-[0_25px_70px_rgba(0,0,0,0.75)]"
               >
-                <span className="absolute -top-2 -left-2 w-6 h-6 border-t-2 border-l-2 border-[#D4AF77] transition-all duration-300 group-hover:-top-3 group-hover:-left-3" />
-                <span className="absolute -top-2 -right-2 w-6 h-6 border-t-2 border-r-2 border-[#D4AF77] transition-all duration-300 group-hover:-top-3 group-hover:-right-3" />
-                <span className="absolute -bottom-2 -left-2 w-6 h-6 border-b-2 border-l-2 border-[#D4AF77] transition-all duration-300 group-hover:-bottom-3 group-hover:-left-3" />
-                <span className="absolute -bottom-2 -right-2 w-6 h-6 border-b-2 border-r-2 border-[#D4AF77] transition-all duration-300 group-hover:-bottom-3 group-hover:-right-3" />
+                <span className="absolute -top-2 -left-2 w-5 h-5 border-t-2 border-l-2 border-[#D4AF77] transition-all duration-300 group-hover:-top-3 group-hover:-left-3" />
+                <span className="absolute -top-2 -right-2 w-5 h-5 border-t-2 border-r-2 border-[#D4AF77] transition-all duration-300 group-hover:-top-3 group-hover:-right-3" />
+                <span className="absolute -bottom-2 -left-2 w-5 h-5 border-b-2 border-l-2 border-[#D4AF77] transition-all duration-300 group-hover:-bottom-3 group-hover:-left-3" />
+                <span className="absolute -bottom-2 -right-2 w-5 h-5 border-b-2 border-r-2 border-[#D4AF77] transition-all duration-300 group-hover:-bottom-3 group-hover:-right-3" />
 
                 <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-[#161616]">
                   <img
@@ -271,15 +261,11 @@ export function HeroAbout() {
                     className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
                   />
                   <div
-                    className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A]/80 via-transparent to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A]/85 via-transparent to-transparent"
                     aria-hidden="true"
                   />
 
-                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 px-3 py-1 text-[10px] uppercase tracking-[0.18em] text-[#E5D3B3]">
-                      <Sparkles className="w-3 h-3 text-[#D4AF77]" />
-                      Visual Director
-                    </span>
+                  <div className="absolute top-3 right-3">
                     <img
                       src={encodeURI(brand.logoImage)}
                       alt={brand.name}
@@ -304,7 +290,7 @@ export function HeroAbout() {
       </div>
 
       {/* Bottom Infinite Kinetic Marquee */}
-      <div className="relative z-10 border-y border-white/[0.07] bg-[#0D0D0D]/85 backdrop-blur-md py-3 overflow-hidden">
+      <div className="relative z-10 border-y border-white/[0.07] bg-[#0D0D0D]/85 backdrop-blur-md py-2.5 overflow-hidden">
         <motion.div
           animate={{ x: ['0%', '-50%'] }}
           transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
@@ -313,10 +299,10 @@ export function HeroAbout() {
           {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, index) => (
             <span
               key={index}
-              className="inline-flex items-center gap-8 text-[11px] uppercase tracking-[0.28em] text-[#A3A3A3]"
+              className="inline-flex items-center gap-8 text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-[#A3A3A3]"
             >
               <span>{item}</span>
-              <span className="text-[#D4AF77] text-[10px]" aria-hidden="true">
+              <span className="text-[#D4AF77] text-[9px]" aria-hidden="true">
                 &#9670;
               </span>
             </span>

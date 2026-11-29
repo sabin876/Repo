@@ -15,8 +15,8 @@ import {
 } from 'lucide-react'
 import { LazyImage } from './ui/LazyImage'
 
-export function ProjectDetailModal({ project, initialFrame = null, onClose }) {
-  const [activeImage, setActiveImage] = useState(initialFrame)
+export function ProjectDetailModal({ project, onClose }) {
+  const [activeImage, setActiveImage] = useState(null)
   const [activeVideoIndex, setActiveVideoIndex] = useState(0)
   const [videoError, setVideoError] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -24,7 +24,7 @@ export function ProjectDetailModal({ project, initialFrame = null, onClose }) {
   useEffect(() => {
     if (!project) return
     document.body.style.overflow = 'hidden'
-    setActiveImage(initialFrame)
+    setActiveImage(null)
     setActiveVideoIndex(0)
     setVideoError(false)
     setCopied(false)
@@ -50,7 +50,7 @@ export function ProjectDetailModal({ project, initialFrame = null, onClose }) {
       document.body.style.overflow = ''
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [project, initialFrame, onClose])
+  }, [project, onClose])
 
   if (!project) return null
 
@@ -79,7 +79,7 @@ export function ProjectDetailModal({ project, initialFrame = null, onClose }) {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="fixed inset-0 z-50 bg-[#050505]/92 backdrop-blur-xl overflow-y-auto p-4 sm:p-8"
+        className="fixed inset-0 z-50 bg-[#050505]/94 backdrop-blur-xl overflow-y-auto p-2 sm:p-6"
         role="dialog"
         aria-modal="true"
         aria-label={project.title}
@@ -90,12 +90,27 @@ export function ProjectDetailModal({ project, initialFrame = null, onClose }) {
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.35 }}
           onClick={(e) => e.stopPropagation()}
-          className="relative max-w-5xl mx-auto my-6 rounded-sm border border-white/10 bg-[#111111] overflow-hidden shadow-2xl"
+          className="relative max-w-5xl mx-auto my-2 sm:my-6 rounded-sm border border-white/10 bg-[#111111] overflow-hidden shadow-2xl"
         >
+          {/* Sticky Mobile-Friendly Modal Top Bar */}
+          <div className="sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-[#111111]/95 backdrop-blur-md border-b border-white/[0.07] sm:hidden">
+            <span className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF77] truncate pr-3">
+              {project.category} &bull; {project.year}
+            </span>
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black text-white"
+              aria-label="Close project modal"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={onClose}
-            className="fixed sm:absolute top-6 right-6 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white hover:border-[#D4AF77] hover:text-[#D4AF77] transition-colors"
+            className="hidden sm:flex absolute top-5 right-5 z-20 h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white hover:border-[#D4AF77] hover:text-[#D4AF77] transition-colors"
             aria-label="Close project modal"
           >
             <X className="w-5 h-5" />

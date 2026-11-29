@@ -55,3 +55,12 @@
   outline: 2px solid #D4AF77;
   outline-offset: 3px;
 }
+
+/* Hide horizontal scrollbar for mobile filter strip */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
