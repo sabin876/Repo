@@ -50,9 +50,11 @@ export const SITE_CONFIG = {
     highlight: 'Worth Capturing?',
     description:
       'Interested in collaborating on a commercial film, brand shoot, wedding, or portrait session? Send a message below or connect directly.',
-    email: 'hello@avsrstudio.com',
-    whatsappNumber: '15550192834',
-    whatsappDisplay: '+1 (555) 019-2834',
+    email: 'ayuvbastola14@gmail.com',
+    phone: '0523406989',
+    // UAE international format (0523406989 -> 971523406989) for wa.me link
+    whatsappNumber: '971523406989',
+    whatsappDisplay: '0523406989',
     whatsappDefaultMessage:
       'Hello Ayuv! I viewed your AVSR Creative Studio portfolio and would love to discuss an upcoming project.',
     studioCardPdf: '/images/AVSR card.pdf',

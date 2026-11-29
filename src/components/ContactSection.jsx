@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Mail,
+  Phone,
   MessageCircle,
   Send,
   CheckCircle2,
@@ -134,6 +135,23 @@ export function ContactSection() {
                   <span className="text-xs font-mono opacity-75">
                     {contact.whatsappDisplay}
                   </span>
+                </a>
+
+                <a
+                  href={`tel:${contact.phone}`}
+                  className="group flex items-center gap-3.5 rounded-sm border border-white/10 bg-[#141414] p-4 sm:p-5 hover:border-[#D4AF77]/50 transition-colors"
+                >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#0A0A0A] text-[#D4AF77]">
+                    <Phone className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <span className="block text-[10px] uppercase tracking-[0.2em] text-[#737373]">
+                      Phone
+                    </span>
+                    <span className="text-sm text-white group-hover:text-[#E5D3B3] transition-colors font-mono">
+                      {contact.phone}
+                    </span>
+                  </div>
                 </a>
 
                 <a
