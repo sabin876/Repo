@@ -1,22 +1,36 @@
 import { useState, useMemo, useRef } from 'react'
-import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import {
-  ArrowUpRight,
-  Film,
-  Play,
-  Share2,
-  Check,
-  Images,
-  ExternalLink,
-} from 'lucide-react'
+import { Play, Repeat, Share2, Check, Film } from 'lucide-react'
 import { PROJECT_CATEGORIES, PROJECTS } from '../data/portfolioData'
-import { SectionHeading } from './ui/SectionHeading'
 import { LazyImage } from './ui/LazyImage'
 import { ProjectDetailModal } from './ProjectDetailModal'
 import { luxuryEase } from './ui/MotionPrimitives'
 
-function ProjectCoverMedia({ project }) {
+const WAVEFORM_BARS = [
+  14, 24, 18, 34, 48, 28, 16, 40, 56, 32, 22, 44, 62, 36, 20, 48, 38, 18,
+  26, 46, 60, 34, 20, 42, 54, 28, 16, 38, 46, 24, 14, 28, 20, 14,
+]
+
+function WaveformPlayOverlay() {
+  return (
+    <div className="absolute inset-0 flex items-center justify-center pointer-events-none px-4">
+      <div className="relative flex items-center justify-center gap-[3px] sm:gap-[4px] w-full max-w-[340px] opacity-80">
+        {WAVEFORM_BARS.map((height, i) => (
+          <span
+            key={i}
+            style={{ height: `${height}px` }}
+            className="w-[2px] rounded-full bg-white/75"
+          />
+        ))}
+        <span className="absolute flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-white/40 bg-black/55 backdrop-blur-md text-white shadow-xl transition-transform duration-300 group-hover:scale-110 group-hover:border-[#D4AF77] group-hover:bg-[#D4AF77] group-hover:text-[#0A0A0A]">
+          <Play className="w-5 h-5 fill-current ml-0.5" />
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function BentoTileMedia({ project }) {
   const videoRef = useRef(null)
   const [videoFailed, setVideoFailed] = useState(false)
 
@@ -37,8 +51,8 @@ function ProjectCoverMedia({ project }) {
       <LazyImage
         src={project.coverImage}
         alt={project.title}
-        aspectClass="aspect-[16/10]"
-        className="transition-transform duration-700 ease-out group-hover:scale-105"
+        wrapperClassName="w-full h-full"
+        className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
       />
     )
   }
@@ -48,7 +62,7 @@ function ProjectCoverMedia({ project }) {
       <div
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        className="relative aspect-[16/10] w-full overflow-hidden bg-[#141414]"
+        className="relative w-full h-full bg-[#121212]"
       >
         <video
           ref={videoRef}
@@ -60,26 +74,18 @@ function ProjectCoverMedia({ project }) {
           onError={() => setVideoFailed(true)}
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <span className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-[#D4AF77]/80 bg-black/60 backdrop-blur-md text-[#D4AF77] transition-all duration-300 group-hover:scale-110 group-hover:bg-[#D4AF77] group-hover:text-[#0A0A0A] shadow-lg">
-            <Play className="w-5 h-5 fill-current ml-0.5" />
-          </span>
-        </div>
+        <WaveformPlayOverlay />
       </div>
     )
   }
 
+  // Fallback for large videos hosted locally (>100MB excluded on GitHub)
   return (
-    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[radial-gradient(circle_at_top_right,rgba(212,175,119,0.14),transparent_55%),linear-gradient(135deg,#171717_0%,#0B0B0B_100%)] flex flex-col items-center justify-center p-6 text-center">
-      <div className="absolute inset-3 border border-white/[0.06] pointer-events-none" />
-      <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#D4AF77]/50 bg-[#D4AF77]/12 text-[#D4AF77] mb-2.5">
-        <Film className="w-5 h-5" />
-      </span>
-      <span className="font-serif text-lg sm:text-xl text-[#E5D3B3] line-clamp-1">
+    <div className="relative w-full h-full bg-[radial-gradient(circle_at_top_right,rgba(212,175,119,0.16),transparent_60%),linear-gradient(135deg,#1A1A1A_0%,#0B0B0B_100%)] flex flex-col items-center justify-center p-4">
+      <WaveformPlayOverlay />
+      <span className="mt-20 inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.22em] text-[#8E8E8E]">
+        <Film className="w-3 h-3 text-[#D4AF77]" />
         {project.title}
-      </span>
-      <span className="mt-1 text-[10px] uppercase tracking-[0.24em] text-[#8E8E8E]">
-        AVSR Film Archive
       </span>
     </div>
   )
@@ -89,16 +95,6 @@ export function ProjectsShowcase() {
   const [activeCategory, setActiveCategory] = useState('All')
   const [selectedProject, setSelectedProject] = useState(null)
   const [copiedId, setCopiedId] = useState(null)
-
-  const categoryCounts = useMemo(() => {
-    const counts = { All: PROJECTS.length }
-    for (const cat of PROJECT_CATEGORIES) {
-      if (cat !== 'All') {
-        counts[cat] = PROJECTS.filter((p) => p.category === cat).length
-      }
-    }
-    return counts
-  }, [])
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === 'All') return PROJECTS
@@ -128,175 +124,123 @@ export function ProjectsShowcase() {
   return (
     <section
       id="projects"
-      className="relative py-14 sm:py-24 bg-[#0B0B0B]"
+      className="relative py-12 sm:py-20 bg-[#0A0A0A]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        {/* Clean Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-white/[0.07]">
-          <SectionHeading
-            eyebrow="Completed Work"
-            title="My"
-            highlight="Projects"
-            description="A clean showcase of my completed video productions, weddings, fashion portraits, and visual designs. Tap any project to watch or view full frames."
-          />
-
-          <span className="text-[11px] uppercase tracking-[0.2em] text-[#8E8E8E] shrink-0">
-            {filteredProjects.length} {filteredProjects.length === 1 ? 'Project' : 'Projects'}
-          </span>
+      <div className="max-w-7xl mx-auto px-3 sm:px-8">
+        {/* Centered Segmented Pill Filter Bar (matches reference design) */}
+        <div className="flex justify-center mb-8 sm:mb-10">
+          <div
+            className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full border border-white/[0.12] bg-[#141414]/90 backdrop-blur-md p-1.5 max-w-full overflow-x-auto no-scrollbar"
+            role="tablist"
+            aria-label="Filter projects by media type"
+          >
+            {PROJECT_CATEGORIES.map((category, index) => {
+              const isActive = activeCategory === category
+              return (
+                <div key={category} className="flex items-center shrink-0">
+                  {index > 0 && (
+                    <span
+                      className="text-white/25 text-xs px-1 select-none hidden sm:inline"
+                      aria-hidden="true"
+                    >
+                      &bull;
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveCategory(category)}
+                    className={`relative rounded-full px-3.5 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-colors duration-300 ${
+                      isActive ? 'text-white' : 'text-[#9E9E9E] hover:text-white'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="bento-filter-pill"
+                        transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+                        className="absolute inset-0 rounded-full bg-white/[0.14] border border-white/15"
+                      />
+                    )}
+                    <span className="relative z-10 whitespace-nowrap">{category}</span>
+                  </button>
+                </div>
+              )
+            })}
+          </div>
         </div>
 
-        {/* Mobile-First Single-Row Scrollable Category Bar */}
-        <div
-          className="mt-6 -mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-2 overflow-x-auto no-scrollbar pb-2"
-          role="tablist"
-          aria-label="Filter projects by category"
-        >
-          {PROJECT_CATEGORIES.map((category) => {
-            const isActive = activeCategory === category
-            const count = categoryCounts[category] ?? 0
-            return (
-              <button
-                key={category}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveCategory(category)}
-                className={`relative shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[11px] sm:text-xs tracking-[0.11em] uppercase transition-colors duration-300 border ${
-                  isActive
-                    ? 'border-[#D4AF77] text-[#0A0A0A] font-semibold'
-                    : 'border-white/10 bg-[#141414] text-[#B3B3B3] hover:border-[#D4AF77]/50 hover:text-white'
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="active-category-pill"
-                    transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                    className="absolute inset-0 rounded-full bg-[#D4AF77]"
-                  />
-                )}
-                <span className="relative z-10">{category}</span>
-                <span
-                  className={`relative z-10 text-[10px] font-mono ${
-                    isActive ? 'text-[#0A0A0A]/75' : 'text-[#737373]'
-                  }`}
-                >
-                  {count}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Uniform, Disciplined Responsive Grid (1 col mobile, 2 col tablet, 3 col desktop) */}
+        {/* Clean Visual Bento Grid: 2 cols mobile, 4 cols desktop */}
         <motion.div
           layout
-          className="mt-7 sm:mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 auto-rows-[200px] sm:auto-rows-[250px] lg:auto-rows-[275px] grid-flow-dense"
         >
           <AnimatePresence mode="popLayout">
             {filteredProjects.map((project, idx) => {
               const isCopied = copiedId === project.id
-              const mediaLabel = project.hasVideo
-                ? project.videos?.length > 1
-                  ? `${project.videos.length} Videos`
-                  : 'Video'
-                : project.gallery?.length > 1
-                ? `${project.gallery.length} Photos`
-                : 'Photo'
+              const spanClass = project.bentoWide ? 'col-span-2' : 'col-span-1'
 
               return (
                 <motion.article
                   layout
                   key={project.id}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.4, delay: (idx % 3) * 0.04, ease: luxuryEase }}
-                  className="group flex flex-col justify-between rounded-sm border border-white/[0.08] bg-[#111111] overflow-hidden transition-colors duration-300 hover:border-[#D4AF77]/55"
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.94 }}
+                  transition={{ duration: 0.35, delay: (idx % 4) * 0.04, ease: luxuryEase }}
+                  onClick={() => setSelectedProject(project)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      setSelectedProject(project)
+                    }
+                  }}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`Open ${project.title}`}
+                  className={`${spanClass} group relative overflow-hidden rounded-xl sm:rounded-2xl border border-white/[0.1] bg-[#121212] cursor-pointer transition-all duration-300 hover:border-[#D4AF77]/65 hover:shadow-[0_14px_40px_rgba(0,0,0,0.7)]`}
                 >
-                  <div>
-                    {/* Clean Visual Thumbnail — single unobtrusive media badge */}
-                    <div
-                      onClick={() => setSelectedProject(project)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault()
-                          setSelectedProject(project)
-                        }
-                      }}
-                      tabIndex={0}
-                      role="button"
-                      aria-label={`Open project: ${project.title}`}
-                      className="relative cursor-pointer overflow-hidden"
-                    >
-                      <ProjectCoverMedia project={project} />
-                      <div
-                        className="absolute inset-0 bg-gradient-to-t from-[#111111] via-transparent to-transparent opacity-75 pointer-events-none"
-                        aria-hidden="true"
-                      />
+                  {/* Full-bleed Visual Tile */}
+                  <BentoTileMedia project={project} />
 
-                      <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-[#E5D3B3] pointer-events-none">
-                        {project.hasVideo ? (
-                          <Film className="w-3 h-3 text-[#D4AF77]" />
-                        ) : (
-                          <Images className="w-3 h-3 text-[#D4AF77]" />
-                        )}
-                        {mediaLabel}
+                  {/* Bottom Scrim for Crisp Typography */}
+                  <div
+                    className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent pointer-events-none"
+                    aria-hidden="true"
+                  />
+
+                  {/* Top Right: LOOP badge (Motion Graphics) + Share Icon on hover/tap */}
+                  <div className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-10 flex items-center gap-1.5">
+                    {project.isLoop && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white">
+                        <Repeat className="w-3 h-3" />
+                        <span>LOOP</span>
                       </span>
-                    </div>
-
-                    {/* Uniform Structured Body */}
-                    <div className="p-5 pb-4">
-                      <div className="flex items-center justify-between gap-2 text-[11px] uppercase tracking-[0.16em]">
-                        <span className="text-[#D4AF77] truncate">{project.category}</span>
-                        <span className="text-[#737373] font-mono shrink-0">{project.year}</span>
-                      </div>
-
-                      <h3
-                        onClick={() => setSelectedProject(project)}
-                        className="mt-2 font-serif text-xl sm:text-2xl text-white group-hover:text-[#E5D3B3] transition-colors cursor-pointer line-clamp-1"
-                      >
-                        {project.title}
-                      </h3>
-
-                      <p className="mt-2 text-sm text-[#A3A3A3] font-light leading-relaxed line-clamp-2 min-h-[2.75rem]">
-                        {project.shortDescription}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Mobile-Proof 1-Row Footer Actions (44px tap targets) */}
-                  <div className="px-5 pb-5 pt-3 border-t border-white/[0.06] flex items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedProject(project)}
-                      className="flex-1 inline-flex items-center justify-center gap-2 rounded-full border border-[#D4AF77]/50 bg-[#D4AF77]/12 px-4 py-2.5 text-xs font-medium uppercase tracking-[0.15em] text-[#E5D3B3] transition-colors hover:bg-[#D4AF77] hover:text-[#0A0A0A]"
-                    >
-                      <span>{project.hasVideo ? 'Watch' : 'View'}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </button>
+                    )}
 
                     <button
                       type="button"
                       onClick={(e) => handleShare(e, project)}
-                      title="Copy shareable link"
-                      aria-label={`Copy shareable link for ${project.title}`}
-                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/12 bg-[#161616] text-[#B3B3B3] hover:border-[#D4AF77] hover:text-[#D4AF77] transition-colors"
+                      title="Copy project link"
+                      aria-label={`Copy share link for ${project.title}`}
+                      className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-white/85 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 hover:border-[#D4AF77] hover:text-[#D4AF77] transition-all"
                     >
                       {isCopied ? (
-                        <Check className="w-4 h-4 text-[#D4AF77]" />
+                        <Check className="w-3.5 h-3.5 text-[#D4AF77]" />
                       ) : (
-                        <Share2 className="w-4 h-4" />
+                        <Share2 className="w-3.5 h-3.5" />
                       )}
                     </button>
+                  </div>
 
-                    <Link
-                      to={`/projects/${project.slug}`}
-                      title="Open dedicated project page"
-                      aria-label={`Open full page for ${project.title}`}
-                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/12 bg-[#161616] text-[#B3B3B3] hover:border-[#D4AF77] hover:text-[#D4AF77] transition-colors"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                    </Link>
+                  {/* Bottom-Left Crisp Label & Subtle Project Title */}
+                  <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 z-10 pointer-events-none">
+                    <span className="block text-[10px] sm:text-xs font-medium uppercase tracking-[0.12em] text-white leading-tight drop-shadow">
+                      {project.tileLabel}
+                    </span>
+                    <span className="mt-0.5 block text-[11px] sm:text-xs text-[#D4AF77] truncate opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
+                      {project.title}
+                    </span>
                   </div>
                 </motion.article>
               )
