@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, MapPin, Calendar, Camera, Film, ArrowUpRight } from 'lucide-react'
+import { X, MapPin, Calendar, Camera, Film, ArrowUpRight, Share2, Check } from 'lucide-react'
 import { LazyImage } from './ui/LazyImage'
 
 export function ProjectDetailModal({ project, onClose }) {
   const [activeImage, setActiveImage] = useState(null)
   const [activeVideoIndex, setActiveVideoIndex] = useState(0)
   const [videoError, setVideoError] = useState(false)
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     if (!project) return
@@ -15,6 +16,7 @@ export function ProjectDetailModal({ project, onClose }) {
     setActiveImage(null)
     setActiveVideoIndex(0)
     setVideoError(false)
+    setCopied(false)
 
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose()
@@ -245,14 +247,47 @@ export function ProjectDetailModal({ project, onClose }) {
 
             {/* Footer Link */}
             <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
-              <Link
-                to={`/projects/${project.slug}`}
-                onClick={onClose}
-                className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[#E5D3B3] hover:text-white transition-colors"
-              >
-                <span>Open Dedicated Project Page</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-5">
+                <Link
+                  to={`/projects/${project.slug}`}
+                  onClick={onClose}
+                  className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[#E5D3B3] hover:text-white transition-colors"
+                >
+                  <span>Open Dedicated Project Page</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const shareUrl = `${window.location.origin}/projects/${project.slug}`
+                    try {
+                      if (navigator.share) {
+                        await navigator.share({ title: project.title, url: shareUrl })
+                      } else if (navigator.clipboard) {
+                        await navigator.clipboard.writeText(shareUrl)
+                      }
+                      setCopied(true)
+                      setTimeout(() => setCopied(false), 2000)
+                    } catch {
+                      // Ignore cancelled share
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-[#9E9E9E] hover:text-[#D4AF77] transition-colors"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#D4AF77]" />
+                      <span className="text-[#D4AF77]">Link Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="w-3.5 h-3.5" />
+                      <span>Copy Share Link</span>
+                    </>
+                  )}
+                </button>
+              </div>
 
               <a
                 href="#contact"

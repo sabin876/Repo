@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowLeft, MapPin, Calendar, Camera, Film, ArrowUpRight } from 'lucide-react'
+import { ArrowLeft, MapPin, Calendar, Camera, Film, ArrowUpRight, Share2, Check } from 'lucide-react'
 import { PROJECTS } from '../data/portfolioData'
 import { SITE_CONFIG } from '../data/siteConfig'
 import { LazyImage } from '../components/ui/LazyImage'
@@ -14,12 +14,14 @@ export function ProjectDetailPage() {
   const [selectedFrame, setSelectedFrame] = useState(null)
   const [activeVideoIndex, setActiveVideoIndex] = useState(0)
   const [videoError, setVideoError] = useState(false)
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     window.scrollTo(0, 0)
     setSelectedFrame(null)
     setActiveVideoIndex(0)
     setVideoError(false)
+    setCopied(false)
     if (project) {
       document.title = `${project.title} — ${SITE_CONFIG.brand.ownerName}`
     } else {
@@ -61,7 +63,7 @@ export function ProjectDetailPage() {
 
   return (
     <main className="pt-24 pb-24 bg-[#0A0A0A]">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-6 pb-8">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-6 pb-8 flex flex-wrap items-center justify-between gap-4">
         <button
           type="button"
           onClick={() => navigate('/', { state: { scrollTo: 'projects' } })}
@@ -69,6 +71,37 @@ export function ProjectDetailPage() {
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Projects</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={async () => {
+            const shareUrl = window.location.href
+            try {
+              if (navigator.share) {
+                await navigator.share({ title: project.title, url: shareUrl })
+              } else if (navigator.clipboard) {
+                await navigator.clipboard.writeText(shareUrl)
+              }
+              setCopied(true)
+              setTimeout(() => setCopied(false), 2000)
+            } catch {
+              // Ignore cancelled share
+            }
+          }}
+          className="inline-flex items-center gap-2 rounded-full border border-[#D4AF77]/45 bg-[#D4AF77]/10 px-4 py-2 text-xs uppercase tracking-[0.16em] text-[#E5D3B3] hover:bg-[#D4AF77] hover:text-[#0A0A0A] transition-colors"
+        >
+          {copied ? (
+            <>
+              <Check className="w-3.5 h-3.5" />
+              <span>Link Copied</span>
+            </>
+          ) : (
+            <>
+              <Share2 className="w-3.5 h-3.5" />
+              <span>Share Project</span>
+            </>
+          )}
         </button>
       </div>
 

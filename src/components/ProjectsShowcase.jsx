@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowUpRight, Film, Calendar, MapPin, Play } from 'lucide-react'
+import { ArrowUpRight, Film, Calendar, MapPin, Play, Share2, Check, Images } from 'lucide-react'
 import { PROJECT_CATEGORIES, PROJECTS } from '../data/portfolioData'
 import { SectionHeading } from './ui/SectionHeading'
 import { LazyImage } from './ui/LazyImage'
@@ -77,35 +77,55 @@ function ProjectCoverMedia({ project }) {
 export function ProjectsShowcase() {
   const [activeCategory, setActiveCategory] = useState('All')
   const [selectedProject, setSelectedProject] = useState(null)
+  const [copiedId, setCopiedId] = useState(null)
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === 'All') return PROJECTS
     return PROJECTS.filter((project) => project.category === activeCategory)
   }, [activeCategory])
 
+  const handleShare = async (e, project) => {
+    e.stopPropagation()
+    const shareUrl = `${window.location.origin}/projects/${project.slug}`
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: project.title,
+          text: project.shortDescription,
+          url: shareUrl,
+        })
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(shareUrl)
+      }
+      setCopiedId(project.id)
+      setTimeout(() => setCopiedId(null), 2000)
+    } catch {
+      // Ignore canceled share sheets
+    }
+  }
+
   return (
     <section
       id="projects"
-      className="relative py-20 sm:py-28 bg-[#0D0D0D]"
+      className="relative py-16 sm:py-24 bg-[#0D0D0D]"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <SectionHeading
-            eyebrow="Selected Work"
+            eyebrow="Completed Works"
             title="Projects"
             highlight="I've Done"
-            description="Real photography shoots, commercial video productions, weddings, and visual designs from my archive. Click any project to view photos and watch films."
+            description="Every completed shoot, commercial film, wedding series, and design project in one place. View any project or copy its direct link to share."
           />
 
           <span className="text-xs uppercase tracking-[0.2em] text-[#8E8E8E]">
-            {filteredProjects.length}{' '}
-            {filteredProjects.length === 1 ? 'Project' : 'Projects'}
+            Showing {filteredProjects.length} of {PROJECTS.length} Projects
           </span>
         </div>
 
-        {/* Animated Category Filter Pills */}
+        {/* Category Filter Pills */}
         <div
-          className="mt-10 flex flex-wrap gap-2"
+          className="mt-9 flex flex-wrap gap-2"
           role="tablist"
           aria-label="Filter projects by category"
         >
@@ -140,98 +160,129 @@ export function ProjectsShowcase() {
         {/* Projects Grid */}
         <motion.div
           layout
-          className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8"
+          className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-8"
         >
           <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project, idx) => (
-              <motion.article
-                layout
-                key={project.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.45, delay: (idx % 2) * 0.05, ease: luxuryEase }}
-                whileHover={{ y: -4 }}
-                className="group relative flex flex-col justify-between rounded-sm border border-white/[0.08] bg-[#111111] overflow-hidden transition-colors duration-500 hover:border-[#D4AF77]/55 hover:shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
-              >
-                <div>
-                  <div
-                    onClick={() => setSelectedProject(project)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        setSelectedProject(project)
-                      }
-                    }}
-                    tabIndex={0}
-                    role="button"
-                    aria-label={`Open project: ${project.title}`}
-                    className="relative cursor-pointer overflow-hidden"
-                  >
-                    <ProjectCoverMedia project={project} />
+            {filteredProjects.map((project, idx) => {
+              const isCopied = copiedId === project.id
+              return (
+                <motion.article
+                  layout
+                  key={project.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.45, delay: (idx % 2) * 0.05, ease: luxuryEase }}
+                  whileHover={{ y: -4 }}
+                  className="group relative flex flex-col justify-between rounded-sm border border-white/[0.08] bg-[#111111] overflow-hidden transition-colors duration-500 hover:border-[#D4AF77]/55 hover:shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
+                >
+                  <div>
                     <div
-                      className="absolute inset-0 bg-gradient-to-t from-[#111111] via-transparent to-black/25 pointer-events-none"
-                      aria-hidden="true"
-                    />
-
-                    {/* Subtle Animated Viewfinder Corner Frame on Hover */}
-                    <span className="pointer-events-none absolute top-3 left-3 w-4 h-4 border-t border-l border-[#D4AF77]/0 group-hover:border-[#D4AF77]/80 transition-all duration-300" />
-                    <span className="pointer-events-none absolute top-3 right-3 w-4 h-4 border-t border-r border-[#D4AF77]/0 group-hover:border-[#D4AF77]/80 transition-all duration-300" />
-
-                    <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none">
-                      <span className="rounded-full bg-black/65 backdrop-blur-md border border-white/15 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-[#E5D3B3]">
-                        {project.category}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 px-3 py-1 text-[11px] font-mono text-[#D4AF77]">
-                        <Calendar className="w-3 h-3" />
-                        {project.year}
-                      </span>
-                    </div>
-
-                    {project.hasVideo && (
-                      <span className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-[#D4AF77]/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#0A0A0A] pointer-events-none">
-                        <Film className="w-3 h-3" />
-                        Video
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="p-6 sm:p-7 pb-4">
-                    <div className="flex items-center gap-2 text-xs text-[#8E8E8E] mb-2">
-                      <MapPin className="w-3.5 h-3.5 text-[#D4AF77]" />
-                      <span>{project.location}</span>
-                    </div>
-                    <h3
                       onClick={() => setSelectedProject(project)}
-                      className="font-serif text-2xl sm:text-3xl text-white group-hover:text-[#E5D3B3] transition-colors cursor-pointer"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          setSelectedProject(project)
+                        }
+                      }}
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`Open project: ${project.title}`}
+                      className="relative cursor-pointer overflow-hidden"
                     >
-                      {project.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm text-[#A3A3A3] font-light leading-relaxed">
-                      {project.shortDescription}
-                    </p>
+                      <ProjectCoverMedia project={project} />
+                      <div
+                        className="absolute inset-0 bg-gradient-to-t from-[#111111] via-transparent to-black/25 pointer-events-none"
+                        aria-hidden="true"
+                      />
+
+                      <span className="pointer-events-none absolute top-3 left-3 w-4 h-4 border-t border-l border-[#D4AF77]/0 group-hover:border-[#D4AF77]/80 transition-all duration-300" />
+                      <span className="pointer-events-none absolute top-3 right-3 w-4 h-4 border-t border-r border-[#D4AF77]/0 group-hover:border-[#D4AF77]/80 transition-all duration-300" />
+
+                      <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none">
+                        <span className="rounded-full bg-black/65 backdrop-blur-md border border-white/15 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-[#E5D3B3]">
+                          {project.category}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 px-3 py-1 text-[11px] font-mono text-[#D4AF77]">
+                          <Calendar className="w-3 h-3" />
+                          {project.year}
+                        </span>
+                      </div>
+
+                      <div className="absolute bottom-4 right-4 flex items-center gap-2 pointer-events-none">
+                        {project.gallery?.length > 1 && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/70 backdrop-blur-md border border-white/15 px-3 py-1 text-[10px] uppercase tracking-[0.14em] text-white">
+                            <Images className="w-3 h-3 text-[#D4AF77]" />
+                            {project.gallery.length} Photos
+                          </span>
+                        )}
+                        {project.hasVideo && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D4AF77]/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#0A0A0A]">
+                            <Film className="w-3 h-3" />
+                            Video
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="p-6 sm:p-7 pb-4">
+                      <div className="flex items-center gap-2 text-xs text-[#8E8E8E] mb-2">
+                        <MapPin className="w-3.5 h-3.5 text-[#D4AF77]" />
+                        <span>{project.location}</span>
+                      </div>
+                      <h3
+                        onClick={() => setSelectedProject(project)}
+                        className="font-serif text-2xl sm:text-3xl text-white group-hover:text-[#E5D3B3] transition-colors cursor-pointer"
+                      >
+                        {project.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm text-[#A3A3A3] font-light leading-relaxed">
+                        {project.shortDescription}
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <div className="px-6 sm:px-7 pb-6 pt-4 border-t border-white/[0.06] flex items-center justify-between gap-4">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProject(project)}
-                    className="inline-flex items-center gap-2 rounded-full border border-[#D4AF77]/50 bg-[#D4AF77]/10 px-5 py-2 text-xs font-medium uppercase tracking-[0.16em] text-[#E5D3B3] transition-all duration-300 hover:bg-[#D4AF77] hover:text-[#0A0A0A]"
-                  >
-                    <span>{project.hasVideo ? 'Watch & View' : 'View Project'}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="px-6 sm:px-7 pb-6 pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProject(project)}
+                      className="inline-flex items-center gap-2 rounded-full border border-[#D4AF77]/50 bg-[#D4AF77]/10 px-5 py-2 text-xs font-medium uppercase tracking-[0.16em] text-[#E5D3B3] transition-all duration-300 hover:bg-[#D4AF77] hover:text-[#0A0A0A]"
+                    >
+                      <span>{project.hasVideo ? 'Watch & View' : 'View Project'}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
 
-                  <Link
-                    to={`/projects/${project.slug}`}
-                    className="text-xs uppercase tracking-[0.16em] text-[#737373] hover:text-white transition-colors"
-                  >
-                    Full Page &rarr;
-                  </Link>
-                </div>
-              </motion.article>
-            ))}
+                    <div className="flex items-center gap-4">
+                      <button
+                        type="button"
+                        onClick={(e) => handleShare(e, project)}
+                        className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#9E9E9E] hover:text-[#D4AF77] transition-colors"
+                        aria-label={`Copy shareable link for ${project.title}`}
+                      >
+                        {isCopied ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-[#D4AF77]" />
+                            <span className="text-[#D4AF77]">Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Share2 className="w-3.5 h-3.5" />
+                            <span>Share</span>
+                          </>
+                        )}
+                      </button>
+
+                      <Link
+                        to={`/projects/${project.slug}`}
+                        className="text-xs uppercase tracking-[0.14em] text-[#737373] hover:text-white transition-colors"
+                      >
+                        Open Page &rarr;
+                      </Link>
+                    </div>
+                  </div>
+                </motion.article>
+              )
+            })}
           </AnimatePresence>
         </motion.div>
       </div>

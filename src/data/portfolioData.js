@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * CENTRALIZED PROJECTS DATA — USING REAL ASSETS FROM /public/images/
+ * CENTRALIZED PROJECTS DATA — AYUV BASTOLA / AVSR CREATIVE STUDIO
  * ============================================================================
  */
 
@@ -56,48 +56,6 @@ export const PROJECTS = [
     gallery: [],
   },
   {
-    id: 'proj-starmomo',
-    slug: 'star-momo-commercial',
-    title: 'Star Momo — Brand Video',
-    category: 'Video Production',
-    year: '2026',
-    client: 'Star Momo',
-    location: 'On-Location Shoot',
-    gear: 'Commercial Video Rig',
-    hasVideo: true,
-    videoUrl: '/images/STARMOMO VIDEO 2.mp4',
-    hoverPreview: true,
-    coverImage: '',
-    shortDescription:
-      'Energetic hospitality and culinary brand video highlighting texture, atmosphere, and appetizing storytelling.',
-    overview:
-      'Produced a high-energy promotional video for Star Momo built to capture attention across social and digital campaigns.',
-    approach:
-      'Paired tight detail shots with rhythmic cuts and vibrant, appetizing color tones.',
-    gallery: [],
-  },
-  {
-    id: 'proj-hiya-awareness',
-    slug: 'hiya-breast-cancer-awareness',
-    title: 'Hiya — Awareness Film',
-    category: 'Video Production',
-    year: '2026',
-    client: 'Hiya Awareness Campaign',
-    location: 'Documentary & Narrative',
-    gear: 'Cinema Documentary Production',
-    hasVideo: true,
-    videoUrl: '/images/hiya breast cancer video.mp4',
-    hoverPreview: false,
-    coverImage: '',
-    shortDescription:
-      'Heartfelt breast cancer awareness video project centered on empathy, human resilience, and meaningful storytelling.',
-    overview:
-      'A purpose-driven visual narrative created for Hiya to spread awareness through authentic emotion and clear storytelling.',
-    approach:
-      'Kept lighting and framing intimate and respectful so the message and human presence remained at the center of every scene.',
-    gallery: [],
-  },
-  {
     id: 'proj-royal-bridal',
     slug: 'royal-bridal-couture-portraits',
     title: 'Royal Bridal & Couture Series',
@@ -116,46 +74,6 @@ export const PROJECTS = [
     approach:
       'Used controlled softbox illumination and rich tonal depth to preserve every shimmer of embroidery, mehndi, and expression.',
     gallery: ['/images/pic8.PNG', '/images/pic13.PNG', '/images/pic14.PNG'],
-  },
-  {
-    id: 'proj-sapphire-reception',
-    slug: 'sapphire-lehenga-reception',
-    title: 'Sapphire Lehenga Reception',
-    category: 'Wedding & Bridal',
-    year: '2026',
-    client: 'Wedding Portrait Commission',
-    location: 'Grand Hall',
-    gear: '85mm Prime • Architectural Framing',
-    hasVideo: false,
-    videoUrl: '',
-    coverImage: '/images/pic10.jpeg',
-    shortDescription:
-      'Graceful indoor bridal reception portraits highlighting sparkling powder-blue couture and candid movement.',
-    overview:
-      'Captured timeless indoor reception portraits emphasizing poise, flowing fabric motion, and architectural interior lines.',
-    approach:
-      'Balanced warm ambient venue chandeliers with clean key light to make the sequined gown stand out effortlessly.',
-    gallery: ['/images/pic10.jpeg', '/images/pic12.jpeg'],
-  },
-  {
-    id: 'proj-verdant-couple',
-    slug: 'verdant-meadows-couple-story',
-    title: 'Verdant Meadows Couple Story',
-    category: 'Wedding & Bridal',
-    year: '2025',
-    client: 'Pre-Wedding Session',
-    location: 'Botanical Gardens',
-    gear: '50mm f/1.4 • Natural Backlight',
-    hasVideo: false,
-    videoUrl: '',
-    coverImage: '/images/pic9.jpeg',
-    shortDescription:
-      'Sun-drenched outdoor couple and pre-wedding portrait series framed by soft green foliage and warm afternoon light.',
-    overview:
-      'An unposed, romantic outdoor pre-wedding session celebrating quiet connection in soft natural light.',
-    approach:
-      'Used shallow depth of field and golden rim light through leaves to create a dreamy, painterly foreground.',
-    gallery: ['/images/pic9.jpeg', '/images/pic11.jpeg'],
   },
   {
     id: 'proj-urban-editorial',
@@ -211,6 +129,46 @@ export const PROJECTS = [
     ],
   },
   {
+    id: 'proj-sapphire-reception',
+    slug: 'sapphire-lehenga-reception',
+    title: 'Sapphire Lehenga Reception',
+    category: 'Wedding & Bridal',
+    year: '2026',
+    client: 'Wedding Portrait Commission',
+    location: 'Grand Hall',
+    gear: '85mm Prime • Architectural Framing',
+    hasVideo: false,
+    videoUrl: '',
+    coverImage: '/images/pic10.jpeg',
+    shortDescription:
+      'Graceful indoor bridal reception portraits highlighting sparkling powder-blue couture and candid movement.',
+    overview:
+      'Captured timeless indoor reception portraits emphasizing poise, flowing fabric motion, and architectural interior lines.',
+    approach:
+      'Balanced warm ambient venue chandeliers with clean key light to make the sequined gown stand out effortlessly.',
+    gallery: ['/images/pic10.jpeg', '/images/pic12.jpeg'],
+  },
+  {
+    id: 'proj-verdant-couple',
+    slug: 'verdant-meadows-couple-story',
+    title: 'Verdant Meadows Couple Story',
+    category: 'Wedding & Bridal',
+    year: '2025',
+    client: 'Pre-Wedding Session',
+    location: 'Botanical Gardens',
+    gear: '50mm f/1.4 • Natural Backlight',
+    hasVideo: false,
+    videoUrl: '',
+    coverImage: '/images/pic9.jpeg',
+    shortDescription:
+      'Sun-drenched outdoor couple and pre-wedding portrait series framed by soft green foliage and warm afternoon light.',
+    overview:
+      'An unposed, romantic outdoor pre-wedding session celebrating quiet connection in soft natural light.',
+    approach:
+      'Used shallow depth of field and golden rim light through leaves to create a dreamy, painterly foreground.',
+    gallery: ['/images/pic9.jpeg', '/images/pic11.jpeg'],
+  },
+  {
     id: 'proj-cricket-reel',
     slug: 'cricket-sports-action-reel',
     title: 'Cricket Action & Sports Reel',
@@ -241,49 +199,23 @@ export const PROJECTS = [
     location: 'Multiple Locations',
     gear: 'Multi-Camera Production & Grade',
     hasVideo: true,
-    videoUrl: '/images/intro-.mp4',
+    videoUrl: '/images/A_MIX.mp4',
     videos: [
-      { label: 'Studio Intro Reel', src: '/images/intro-.mp4' },
       { label: 'A_MIX Edit', src: '/images/A_MIX.mp4' },
       { label: 'C_mix Edit', src: '/images/C_mix.mp4' },
       { label: 'Clip 5914', src: '/images/IMG_5914.MP4' },
       { label: 'Clip 6211', src: '/images/IMG_6211.MP4' },
-      { label: 'Clip 7004 (MOV)', src: '/images/IMG_7004.MOV' },
+      { label: 'Clip 7004', src: '/images/IMG_7004.MOV' },
     ],
     hoverPreview: true,
     coverImage: '/images/graphics/avsr_brand_identity.jpg',
     shortDescription:
-      'Curated reel compilation featuring AVSR studio intro, A_MIX, C_mix, and raw field motion cuts.',
+      'Curated reel compilation featuring A_MIX, C_mix, and field motion cuts captured across multiple shoots.',
     overview:
-      'A multi-clip video collection bringing together studio intro reels, experimental mix edits, and behind-the-scenes motion sequences.',
+      'A multi-clip video collection bringing together experimental mix edits and behind-the-scenes motion sequences.',
     approach:
       'Switch between clips inside the project player to inspect pacing, color grading, and camera movement across shoots.',
     gallery: ['/images/graphics/avsr_brand_identity.jpg', '/images/Ayuv Bastola.jpg'],
-  },
-  {
-    id: 'proj-paru-new1',
-    slug: 'long-form-feature-and-event-films',
-    title: 'Paru IV & Feature Film Cuts',
-    category: 'Video Production',
-    year: '2026',
-    client: 'Feature & Event Films',
-    location: 'Full-Length Productions',
-    gear: 'Full Master Delivery',
-    hasVideo: true,
-    videoUrl: '/images/Paru iv final.mp4',
-    videos: [
-      { label: 'Paru IV Final Cut', src: '/images/Paru iv final.mp4' },
-      { label: 'New 1 Master Cut', src: '/images/new 1.mp4' },
-    ],
-    hoverPreview: false,
-    coverImage: '/images/graphics/silent_ridge_poster.jpg',
-    shortDescription:
-      'Full-length feature edits including Paru IV Final and New 1 master cuts ready for screening.',
-    overview:
-      'Long-form video storytelling projects uniting complete event narratives, dialogue, and cinematic music beds.',
-    approach:
-      'Structured into cohesive narrative acts with polished transitions and consistent color continuity.',
-    gallery: ['/images/graphics/silent_ridge_poster.jpg'],
   },
   {
     id: 'proj-avsr-branding',
@@ -309,6 +241,73 @@ export const PROJECTS = [
       '/images/graphics/kinetic_ribbons_3d.jpg',
       '/images/AVSR Creative Studio Logo-2.png',
     ],
+  },
+  {
+    id: 'proj-starmomo',
+    slug: 'star-momo-commercial',
+    title: 'Star Momo — Brand Video',
+    category: 'Video Production',
+    year: '2026',
+    client: 'Star Momo',
+    location: 'On-Location Shoot',
+    gear: 'Commercial Video Rig',
+    hasVideo: true,
+    videoUrl: '/images/STARMOMO VIDEO 2.mp4',
+    hoverPreview: true,
+    coverImage: '',
+    shortDescription:
+      'Energetic hospitality and culinary brand video highlighting texture, atmosphere, and appetizing storytelling.',
+    overview:
+      'Produced a high-energy promotional video for Star Momo built to capture attention across social and digital campaigns.',
+    approach:
+      'Paired tight detail shots with rhythmic cuts and vibrant, appetizing color tones.',
+    gallery: [],
+  },
+  {
+    id: 'proj-hiya-awareness',
+    slug: 'hiya-breast-cancer-awareness',
+    title: 'Hiya — Awareness Film',
+    category: 'Video Production',
+    year: '2026',
+    client: 'Hiya Awareness Campaign',
+    location: 'Documentary & Narrative',
+    gear: 'Cinema Documentary Production',
+    hasVideo: true,
+    videoUrl: '/images/hiya breast cancer video.mp4',
+    hoverPreview: false,
+    coverImage: '',
+    shortDescription:
+      'Heartfelt breast cancer awareness video project centered on empathy, human resilience, and meaningful storytelling.',
+    overview:
+      'A purpose-driven visual narrative created for Hiya to spread awareness through authentic emotion and clear storytelling.',
+    approach:
+      'Kept lighting and framing intimate and respectful so the message and human presence remained at the center of every scene.',
+    gallery: [],
+  },
+  {
+    id: 'proj-paru-new1',
+    slug: 'long-form-feature-and-event-films',
+    title: 'Paru IV & Feature Film Cuts',
+    category: 'Video Production',
+    year: '2026',
+    client: 'Feature & Event Films',
+    location: 'Full-Length Productions',
+    gear: 'Full Master Delivery',
+    hasVideo: true,
+    videoUrl: '/images/Paru iv final.mp4',
+    videos: [
+      { label: 'Paru IV Final Cut', src: '/images/Paru iv final.mp4' },
+      { label: 'New 1 Master Cut', src: '/images/new 1.mp4' },
+    ],
+    hoverPreview: false,
+    coverImage: '/images/graphics/silent_ridge_poster.jpg',
+    shortDescription:
+      'Full-length feature edits including Paru IV Final and New 1 master cuts ready for screening.',
+    overview:
+      'Long-form video storytelling projects uniting complete event narratives, dialogue, and cinematic music beds.',
+    approach:
+      'Structured into cohesive narrative acts with polished transitions and consistent color continuity.',
+    gallery: ['/images/graphics/silent_ridge_poster.jpg'],
   },
 ]
 
