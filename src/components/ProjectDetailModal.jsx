@@ -1,11 +1,22 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, MapPin, Calendar, Camera, Film, ArrowUpRight, Share2, Check } from 'lucide-react'
+import {
+  X,
+  MapPin,
+  Calendar,
+  Camera,
+  Film,
+  ArrowUpRight,
+  Share2,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react'
 import { LazyImage } from './ui/LazyImage'
 
-export function ProjectDetailModal({ project, onClose }) {
-  const [activeImage, setActiveImage] = useState(null)
+export function ProjectDetailModal({ project, initialFrame = null, onClose }) {
+  const [activeImage, setActiveImage] = useState(initialFrame)
   const [activeVideoIndex, setActiveVideoIndex] = useState(0)
   const [videoError, setVideoError] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -13,20 +24,33 @@ export function ProjectDetailModal({ project, onClose }) {
   useEffect(() => {
     if (!project) return
     document.body.style.overflow = 'hidden'
-    setActiveImage(null)
+    setActiveImage(initialFrame)
     setActiveVideoIndex(0)
     setVideoError(false)
     setCopied(false)
 
+    const gallery = project.gallery || []
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose()
+      if (gallery.length > 1 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        setActiveImage((curr) => {
+          const base = curr || project.coverImage || gallery[0]
+          const idx = gallery.indexOf(base)
+          const safeIdx = idx === -1 ? 0 : idx
+          const nextIdx =
+            e.key === 'ArrowRight'
+              ? (safeIdx + 1) % gallery.length
+              : (safeIdx - 1 + gallery.length) % gallery.length
+          return gallery[nextIdx]
+        })
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => {
       document.body.style.overflow = ''
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [project, onClose])
+  }, [project, initialFrame, onClose])
 
   if (!project) return null
 
@@ -38,6 +62,15 @@ export function ProjectDetailModal({ project, onClose }) {
 
   const currentVideo = videoList[activeVideoIndex] || null
   const heroImage = activeImage || project.coverImage
+  const gallery = project.gallery || []
+  const currentFrameIndex = heroImage ? gallery.indexOf(heroImage) : -1
+
+  const cycleFrame = (dir) => {
+    if (gallery.length <= 1) return
+    const safeIdx = currentFrameIndex === -1 ? 0 : currentFrameIndex
+    const nextIdx = (safeIdx + dir + gallery.length) % gallery.length
+    setActiveImage(gallery[nextIdx])
+  }
 
   return (
     <AnimatePresence>
@@ -68,22 +101,52 @@ export function ProjectDetailModal({ project, onClose }) {
             <X className="w-5 h-5" />
           </button>
 
-          {/* Top Visual Banner (Image or Video) */}
+          {/* Top Visual Banner with Prev/Next Gallery Controls */}
           {heroImage ? (
-            <div className="relative aspect-[16/9] max-h-[480px] w-full overflow-hidden bg-black">
+            <div className="relative aspect-[16/9] max-h-[520px] w-full overflow-hidden bg-black">
               <img
+                key={heroImage}
                 src={encodeURI(heroImage)}
                 alt={project.title}
-                className="w-full h-full object-contain sm:object-cover"
+                className="w-full h-full object-contain"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/25 to-transparent pointer-events-none" />
-              <div className="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-10 sm:right-10">
-                <span className="text-[11px] uppercase tracking-[0.26em] text-[#D4AF77]">
-                  {project.category} &bull; {project.year}
-                </span>
-                <h2 className="font-serif text-3xl sm:text-5xl text-white mt-2">
-                  {project.title}
-                </h2>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-transparent to-transparent pointer-events-none" />
+
+              {gallery.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => cycleFrame(-1)}
+                    className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white hover:border-[#D4AF77] hover:text-[#D4AF77] transition-colors"
+                    aria-label="Previous photo"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => cycleFrame(1)}
+                    className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white hover:border-[#D4AF77] hover:text-[#D4AF77] transition-colors"
+                    aria-label="Next photo"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+
+              <div className="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-10 sm:right-10 flex items-end justify-between gap-4">
+                <div>
+                  <span className="text-[11px] uppercase tracking-[0.26em] text-[#D4AF77]">
+                    {project.category} &bull; {project.year}
+                  </span>
+                  <h2 className="font-serif text-3xl sm:text-5xl text-white mt-2">
+                    {project.title}
+                  </h2>
+                </div>
+                {gallery.length > 1 && currentFrameIndex !== -1 && (
+                  <span className="rounded-full bg-black/70 border border-white/15 px-3 py-1 text-xs font-mono text-[#E5D3B3] shrink-0">
+                    {currentFrameIndex + 1} / {gallery.length}
+                  </span>
+                )}
               </div>
             </div>
           ) : (
@@ -98,7 +161,7 @@ export function ProjectDetailModal({ project, onClose }) {
           )}
 
           <div className="p-6 sm:p-10 space-y-10">
-            {/* Embedded Video Player (when video files exist) */}
+            {/* Embedded Video Player */}
             {currentVideo && (
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
@@ -135,10 +198,10 @@ export function ProjectDetailModal({ project, onClose }) {
                     <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#0D0D0D]">
                       <Film className="w-8 h-8 text-[#D4AF77] mb-3" />
                       <p className="font-serif text-xl text-white">
-                        Large Film File Hosted Externally
+                        Large Film File Hosted Locally
                       </p>
                       <p className="mt-2 text-xs text-[#9E9E9E] max-w-md">
-                        This video exceeds standard Git/web bundle limits. Host it on Vimeo, YouTube, or cloud storage and update{' '}
+                        This full-length file exceeds standard web upload limits. Host it on Vimeo, YouTube, or cloud storage and link it via{' '}
                         <code className="text-[#E5D3B3]">videoUrl</code> in <code className="text-[#E5D3B3]">src/data/portfolioData.js</code>.
                       </p>
                     </div>
@@ -216,20 +279,20 @@ export function ProjectDetailModal({ project, onClose }) {
             </div>
 
             {/* Photography Gallery */}
-            {project.gallery?.length > 0 && (
+            {gallery.length > 0 && (
               <div>
                 <h3 className="text-xs uppercase tracking-[0.22em] text-[#D4AF77] mb-4">
-                  Project Gallery ({project.gallery.length} Frames — Click to Preview)
+                  Project Gallery ({gallery.length} Frames — Click or Use Arrow Keys)
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                  {project.gallery.map((imgSrc, idx) => (
+                  {gallery.map((imgSrc, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setActiveImage(imgSrc)}
                       className={`group relative overflow-hidden rounded-sm border transition-all ${
-                        activeImage === imgSrc
-                          ? 'border-[#D4AF77]'
+                        heroImage === imgSrc
+                          ? 'border-[#D4AF77] ring-1 ring-[#D4AF77]'
                           : 'border-white/10 hover:border-[#D4AF77]/50'
                       }`}
                     >
@@ -245,7 +308,7 @@ export function ProjectDetailModal({ project, onClose }) {
               </div>
             )}
 
-            {/* Footer Link */}
+            {/* Footer Actions */}
             <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-5">
                 <Link
