@@ -64,28 +64,28 @@ export const PROJECTS = [
     ],
   },
   {
-    id: 'proj-gold-sapana',
-    slug: 'gold-sapana-jewellery-film',
-    title: 'Gold Sapana Jewellery',
+    id: 'proj-cricket-reel',
+    slug: 'cricket-sports-action-reel',
+    title: 'Cricket Action & Sports Reel',
     category: 'Video',
-    tileLabel: 'COMMERCIAL VIDEO',
+    tileLabel: 'SPORTS VIDEO',
     year: '2026',
-    client: 'Gold Sapana Jewellery',
-    location: 'Commercial Studio',
-    gear: 'Cinema Video Production',
+    client: 'Sports Highlight Edit',
+    location: 'Cricket Ground',
+    gear: 'High-Speed Motion Capture',
     hasVideo: true,
     bentoWide: true,
     isLoop: false,
-    videoUrl: '/images/Gold sapana Jewellery.mp4',
+    videoUrl: '/images/cricket.mp4',
     hoverPreview: true,
     coverImage: '',
     shortDescription:
-      'Luxury jewellery commercial film highlighting intricate gold craftsmanship and warm studio lighting.',
+      'Fast-paced cricket sports reel capturing match intensity and dynamic sound-driven cuts.',
     overview:
-      'Directed and produced a commercial showcase for Gold Sapana Jewellery designed to bring out the sparkle, heritage detailing, and refined poise of every piece.',
+      'Created a punchy sports edit spotlighting on-field energy, key plays, and rapid visual momentum.',
     approach:
-      'Combined close-up movement, warm golden highlights, and deliberate editorial pacing.',
-    gallery: ['/images/pic13.PNG', '/images/pic8.PNG'],
+      'Synchronized impact frames with crisp audio pacing to deliver maximum energy in a compact reel.',
+    gallery: [],
   },
 
   // --- BLOCK B (Desktop: 1+1+1+1 = 4 | Mobile: 1+1, 1+1) ---
@@ -190,27 +190,27 @@ export const PROJECTS = [
 
   // --- BLOCK C (Desktop: 2+1+1 = 4 | Mobile: 2, 1+1) ---
   {
-    id: 'proj-al-qaseem',
-    slug: 'al-qaseem-brand-film',
-    title: 'Al Qaseem — Brand Film',
+    id: 'proj-img-6211',
+    slug: 'event-motion-cut-6211',
+    title: 'Motion Reel 6211',
     category: 'Video',
-    tileLabel: 'COMMERCIAL VIDEO',
+    tileLabel: 'EVENT VIDEO',
     year: '2026',
-    client: 'Al Qaseem',
-    location: 'Commercial Production',
-    gear: '4K Cinema Edit',
+    client: 'Field Production',
+    location: 'On-Location',
+    gear: 'Handheld Cinema Capture',
     hasVideo: true,
     bentoWide: true,
     isLoop: false,
-    videoUrl: '/images/al qaseem new.mp4',
+    videoUrl: '/images/IMG_6211.MP4',
     hoverPreview: true,
     coverImage: '',
     shortDescription:
-      'Dynamic brand video production crafted for Al Qaseem with crisp rhythm and modern storytelling.',
+      'On-set visual sequence highlighting live energy and dynamic framing.',
     overview:
-      'Full video production and post-production edit for Al Qaseem, tailored for digital brand presentation.',
+      'Captured live on location to showcase authentic movement and natural lighting.',
     approach:
-      'Focused on crisp visual transitions, balanced color grading, and story-first sequencing.',
+      'Maintained smooth subject tracking with shallow depth of field.',
     gallery: [],
   },
   {
@@ -316,28 +316,28 @@ export const PROJECTS = [
     gallery: ['/images/pic 16.jpeg', '/images/pic15.jpeg'],
   },
   {
-    id: 'proj-cricket-reel',
-    slug: 'cricket-sports-action-reel',
-    title: 'Cricket Action & Sports Reel',
+    id: 'proj-gold-sapana',
+    slug: 'gold-sapana-jewellery-film',
+    title: 'Gold Sapana Jewellery',
     category: 'Video',
-    tileLabel: 'SPORTS VIDEO',
+    tileLabel: 'COMMERCIAL VIDEO',
     year: '2026',
-    client: 'Sports Highlight Edit',
-    location: 'Cricket Ground',
-    gear: 'High-Speed Motion Capture',
+    client: 'Gold Sapana Jewellery',
+    location: 'Commercial Studio',
+    gear: 'Cinema Video Production',
     hasVideo: true,
     bentoWide: true,
     isLoop: false,
-    videoUrl: '/images/cricket.mp4',
+    videoUrl: '/images/Gold sapana Jewellery.mp4',
     hoverPreview: true,
     coverImage: '',
     shortDescription:
-      'Fast-paced cricket sports reel capturing match intensity and dynamic sound-driven cuts.',
+      'Luxury jewellery commercial film highlighting intricate gold craftsmanship and warm studio lighting.',
     overview:
-      'Created a punchy sports edit spotlighting on-field energy, key plays, and rapid visual momentum.',
+      'Directed and produced a commercial showcase for Gold Sapana Jewellery designed to bring out the sparkle, heritage detailing, and refined poise of every piece.',
     approach:
-      'Synchronized impact frames with crisp audio pacing to deliver maximum energy in a compact reel.',
-    gallery: [],
+      'Combined close-up movement, warm golden highlights, and deliberate editorial pacing.',
+    gallery: ['/images/pic13.PNG', '/images/pic8.PNG'],
   },
 
   // --- BLOCK E (Desktop: 1+1+1+1 = 4 | Mobile: 1+1, 1+1) ---
@@ -440,6 +440,30 @@ export const PROJECTS = [
 
   // --- BLOCK F (Desktop: 2+2 = 4 | Mobile: 2, 2) ---
   {
+    id: 'proj-al-qaseem',
+    slug: 'al-qaseem-brand-film',
+    title: 'Al Qaseem — Brand Film',
+    category: 'Video',
+    tileLabel: 'COMMERCIAL VIDEO',
+    year: '2026',
+    client: 'Al Qaseem',
+    location: 'Commercial Production',
+    gear: '4K Cinema Edit',
+    hasVideo: true,
+    bentoWide: true,
+    isLoop: false,
+    videoUrl: '/images/al qaseem new.mp4',
+    hoverPreview: true,
+    coverImage: '',
+    shortDescription:
+      'Dynamic brand video production crafted for Al Qaseem with crisp rhythm and modern storytelling.',
+    overview:
+      'Full video production and post-production edit for Al Qaseem, tailored for digital brand presentation.',
+    approach:
+      'Focused on crisp visual transitions, balanced color grading, and story-first sequencing.',
+    gallery: [],
+  },
+  {
     id: 'proj-a-mix',
     slug: 'a-mix-visual-edit',
     title: 'A_MIX — Visual Edit Reel',
@@ -463,6 +487,8 @@ export const PROJECTS = [
       'Cut tightly to beat transitions with smooth speed ramps and cinema contrast.',
     gallery: [],
   },
+
+  // --- BLOCK G (Desktop: 2+2 = 4 | Mobile: 2, 2) ---
   {
     id: 'proj-c-mix',
     slug: 'c-mix-visual-cut',
@@ -487,8 +513,6 @@ export const PROJECTS = [
       'Balanced kinetic handheld frames with crisp stabilized wide shots.',
     gallery: [],
   },
-
-  // --- BLOCK G (Desktop: 2+2 = 4 | Mobile: 2, 2) ---
   {
     id: 'proj-img-5914',
     slug: 'event-motion-cut-5914',
@@ -511,30 +535,6 @@ export const PROJECTS = [
       'On-location visual sequence filmed to preserve raw atmosphere and natural motion.',
     approach:
       'Relied on available practical light and fluid tracking movement.',
-    gallery: [],
-  },
-  {
-    id: 'proj-img-6211',
-    slug: 'event-motion-cut-6211',
-    title: 'Motion Reel 6211',
-    category: 'Video',
-    tileLabel: 'EVENT VIDEO',
-    year: '2026',
-    client: 'Field Production',
-    location: 'On-Location',
-    gear: 'Handheld Cinema Capture',
-    hasVideo: true,
-    bentoWide: true,
-    isLoop: false,
-    videoUrl: '/images/IMG_6211.MP4',
-    hoverPreview: true,
-    coverImage: '',
-    shortDescription:
-      'On-set visual sequence highlighting live energy and dynamic framing.',
-    overview:
-      'Captured live on location to showcase authentic movement and natural lighting.',
-    approach:
-      'Maintained smooth subject tracking with shallow depth of field.',
     gallery: [],
   },
 

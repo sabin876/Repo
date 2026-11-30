@@ -11,11 +11,11 @@ const WAVEFORM_BARS = [
   26, 46, 60, 34, 20, 42, 54, 28, 16, 38, 46, 24, 14, 28, 20, 14,
 ]
 
-function WaveformPlayOverlay({ isReady = false }) {
+function WaveformPlayOverlay({ subtle = false }) {
   return (
     <div
       className={`absolute inset-0 flex items-center justify-center pointer-events-none px-4 transition-opacity duration-300 ${
-        isReady ? 'opacity-45 group-hover:opacity-95' : 'opacity-85'
+        subtle ? 'opacity-35 group-hover:opacity-95' : 'opacity-85'
       }`}
     >
       <div className="relative flex items-center justify-center gap-[3px] sm:gap-[4px] w-full max-w-[340px]">
@@ -37,19 +37,20 @@ function WaveformPlayOverlay({ isReady = false }) {
 function BentoTileMedia({ project }) {
   const videoRef = useRef(null)
   const [videoFailed, setVideoFailed] = useState(false)
-  const [videoReady, setVideoReady] = useState(false)
+  const [isPlaying, setIsPlaying] = useState(false)
 
   useEffect(() => {
     const el = videoRef.current
     if (!el || !project.videoUrl || videoFailed) return
 
-    // Ensure muted DOM property is set before invoking play() for browser autoplay policy
     el.defaultMuted = true
     el.muted = true
 
     const attemptPlay = () => {
-      if (el.paused) {
-        el.play().catch(() => {})
+      el.muted = true
+      const promise = el.play()
+      if (promise && typeof promise.catch === 'function') {
+        promise.catch(() => {})
       }
     }
 
@@ -61,7 +62,7 @@ function BentoTileMedia({ project }) {
           el.pause()
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.05 }
     )
 
     observer.observe(el)
@@ -90,12 +91,6 @@ function BentoTileMedia({ project }) {
   if (project.videoUrl && !videoFailed) {
     return (
       <div className="absolute inset-0 w-full h-full bg-[#121212]">
-        {!videoReady && (
-          <div
-            className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(212,175,119,0.16),transparent_60%),linear-gradient(135deg,#1A1A1A_0%,#0B0B0B_100%)] animate-pulse"
-            aria-hidden="true"
-          />
-        )}
         <video
           ref={videoRef}
           src={encodeURI(project.videoUrl)}
@@ -103,29 +98,25 @@ function BentoTileMedia({ project }) {
           muted
           loop
           playsInline
-          preload="metadata"
-          onLoadedMetadata={(e) => {
-            // Catch audio-only / unsupported HEVC (hvc1) tracks that render black in Chrome
+          preload="auto"
+          onLoadedData={(e) => {
             if (e.currentTarget.videoWidth === 0) {
               setVideoFailed(true)
+              return
             }
-          }}
-          onCanPlay={(e) => {
-            setVideoReady(true)
             e.currentTarget.muted = true
             e.currentTarget.play().catch(() => {})
           }}
+          onPlaying={() => setIsPlaying(true)}
           onError={() => setVideoFailed(true)}
-          className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-105 ${
-            videoReady ? 'opacity-100' : 'opacity-0'
-          }`}
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
-        <WaveformPlayOverlay isReady={videoReady} />
+        <WaveformPlayOverlay subtle={isPlaying} />
       </div>
     )
   }
 
-  // Fallback for >100MB or unsupported HEVC codecs when viewed on web
+  // Fallback for >100MB or unsupported HEVC codecs when viewed online
   return (
     <div className="absolute inset-0 w-full h-full bg-[radial-gradient(circle_at_top_right,rgba(212,175,119,0.16),transparent_60%),linear-gradient(135deg,#1A1A1A_0%,#0B0B0B_100%)] flex flex-col items-center justify-center p-4">
       <WaveformPlayOverlay />
@@ -216,7 +207,7 @@ export function ProjectsShowcase() {
           </div>
         </div>
 
-        {/* Clean Visual Bento Grid with fixed responsive tile heights */}
+        {/* Clean Visual Bento Grid */}
         <motion.div
           key={activeCategory}
           initial={{ opacity: 0, y: 10 }}

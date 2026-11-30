@@ -189,7 +189,7 @@ export function ProjectDetailPage() {
                   poster={project.coverImage ? encodeURI(project.coverImage) : undefined}
                   controls
                   playsInline
-                  onLoadedMetadata={(e) => {
+                  onLoadedData={(e) => {
                     if (e.currentTarget.videoWidth === 0) setVideoError(true)
                   }}
                   onError={() => setVideoError(true)}
